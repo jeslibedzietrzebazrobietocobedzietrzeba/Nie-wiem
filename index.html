@@ -1,0 +1,3845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Language Learning – Mobile Prototype</title>
+  <style>
+    :root {
+      --navy: #172D4D;
+      --navy-hover: #213e69;
+      --mint: #36B7A0;
+      --mint-hover: #2da18c;
+      --mint-soft: rgba(54, 183, 160, 0.14);
+      --bg-grey: #F3F5F8;
+      --card-white: #FFFFFF;
+      --text-main: #172D4D;
+      --text-muted: #5C6B80;
+      --border-light: #E2E8F0;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --amber-text: #92400E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: #DCE2EA;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      color: var(--text-main);
+    }
+
+    /* Mobile Device Frame */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 840px;
+      max-height: 94vh;
+      background-color: var(--bg-grey);
+      border-radius: 38px;
+      border: 9px solid var(--navy);
+      box-shadow: 0 24px 60px rgba(23, 45, 77, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 22px 6px;
+      background-color: var(--bg-grey);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .notch {
+      width: 96px;
+      height: 20px;
+      background-color: var(--navy);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+    }
+
+    .notch-cam {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #2c4770;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Scrollable Main Content */
+    .screen-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 18px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen-scroll.practice-mode {
+      padding-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .screen-scroll::-webkit-scrollbar,
+    .chat-stream::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .screen-scroll::-webkit-scrollbar-thumb,
+    .chat-stream::-webkit-scrollbar-thumb {
+      background: rgba(23, 45, 77, 0.16);
+      border-radius: 999px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Typography & Common Cards */
+    .app-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .app-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .avatar-btn:active {
+      transform: scale(0.95);
+    }
+
+    .greeting-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.3px;
+    }
+
+    .greeting-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .section-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background-color: var(--card-white);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 12px rgba(23, 45, 77, 0.045);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    .card-clickable {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .card-clickable:hover {
+      border-color: var(--mint);
+    }
+
+    .card-clickable:active {
+      transform: scale(0.99);
+    }
+
+    /* Progress Bar */
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .progress-pct {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--mint);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #E6ECEF;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--mint);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* Continue Learning Unit */
+    .unit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .unit-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .unit-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--mint-soft);
+      color: var(--mint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .unit-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .unit-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pill-mint {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--mint-soft);
+      color: var(--mint);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-navy {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background-color: var(--navy);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .pill-amber {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background-color: #FEF3C7;
+      color: var(--amber-text);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background-color: var(--navy);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--navy-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-mint {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background-color: var(--mint);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-mint:hover {
+      background-color: var(--mint-hover);
+    }
+
+    .btn-secondary {
+      padding: 7px 12px;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      color: var(--navy);
+      border: 1px solid var(--border-light);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-grey);
+    }
+
+    /* Interactive Flashcards & Vocab Comprehension */
+    .mode-pill-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background-color: #FFFFFF;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    .mode-pill-btn {
+      padding: 8px 6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill-btn.active {
+      background-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .sub-pill-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sub-pill-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background-color: #FFFFFF;
+      color: var(--navy);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sub-pill-btn.active {
+      background-color: var(--mint-soft);
+      border-color: var(--mint);
+      color: var(--navy);
+    }
+
+    .flip-scene {
+      perspective: 900px;
+      cursor: pointer;
+    }
+
+    .flip-card {
+      position: relative;
+      min-height: 170px;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 3px 14px rgba(23, 45, 77, 0.06);
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flip-face-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .word-chip {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-grey);
+      color: var(--navy);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .word-chip:hover {
+      border-color: var(--mint);
+    }
+
+    .word-chip.selected {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .choice-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-grey);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.38;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .choice-option-btn:hover {
+      border-color: var(--mint);
+      background-color: #FFFFFF;
+    }
+
+    .choice-option-btn.correct {
+      background-color: rgba(54, 183, 160, 0.16);
+      border-color: var(--mint);
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .choice-option-btn.wrong {
+      background-color: #FEF2F2;
+      border-color: #F87171;
+      color: #991B1B;
+    }
+
+    .rating-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background-color: #FFFFFF;
+      color: var(--navy);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .rating-btn:active {
+      transform: scale(0.98);
+    }
+
+    .text-compare-card {
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: 15px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-compare-card.picked-good {
+      border-color: var(--mint);
+      box-shadow: 0 4px 14px rgba(54, 183, 160, 0.16);
+    }
+
+    .text-compare-card.picked-bad {
+      border-color: #F59E0B;
+      background-color: #FFFDF7;
+    }
+
+    /* Learn Tab Specifics */
+    .step-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background-color: #FFFFFF;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    .step-tab-btn {
+      padding: 8px 4px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-tab-btn.active {
+      background-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .navy-banner {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .quote-box {
+      background-color: var(--bg-grey);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12px;
+      color: var(--navy);
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .formula-box {
+      background-color: var(--mint-soft);
+      border: 1px solid rgba(54, 183, 160, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .writing-textarea {
+      width: 100%;
+      min-height: 108px;
+      background-color: var(--bg-grey);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--navy);
+      line-height: 1.45;
+      resize: vertical;
+      margin: 10px 0;
+    }
+
+    .writing-textarea:focus {
+      outline: 2px solid var(--mint);
+      border-color: transparent;
+    }
+
+    /* Practice Tab Specifics */
+    .practice-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .practice-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      max-width: 86%;
+      background-color: #FFFFFF;
+      color: var(--navy);
+      padding: 11px 13px;
+      border-radius: 16px 16px 16px 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      box-shadow: 0 2px 8px rgba(23, 45, 77, 0.05);
+      border: 1px solid var(--border-light);
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 82%;
+      background-color: var(--navy);
+      color: #FFFFFF;
+      padding: 11px 13px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      box-shadow: 0 2px 8px rgba(23, 45, 77, 0.12);
+    }
+
+    .scenario-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .scenario-btn {
+      width: 100%;
+      text-align: left;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .scenario-btn:hover {
+      border-color: var(--mint);
+    }
+
+    .scenario-btn-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .scenario-btn-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .practice-composer {
+      background-color: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      padding: 9px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .practice-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-hint {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background-color: var(--bg-grey);
+      border: 1px solid var(--border-light);
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-end-feedback {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .composer-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .composer-input {
+      flex: 1;
+      background-color: var(--bg-grey);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--navy);
+    }
+
+    .composer-input:focus {
+      outline: none;
+      border-color: var(--mint);
+      background-color: #FFFFFF;
+    }
+
+    .composer-send {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background-color: var(--mint);
+      color: #FFFFFF;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Floating Open Chat Pill */
+    .floating-chat-btn {
+      position: absolute;
+      bottom: 74px;
+      right: 16px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background-color: var(--mint);
+      color: #FFFFFF;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(54, 183, 160, 0.42);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .floating-chat-btn:hover {
+      background-color: var(--mint-hover);
+    }
+
+    .floating-chat-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Bottom Navigation Bar (5 Tabs) */
+    .bottom-nav {
+      background-color: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      padding: 7px 6px 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 3px 0;
+      color: #64748B;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--mint);
+    }
+
+    .nav-btn span {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 1;
+    }
+
+    /* Slide-Up AI Tutor Chat Drawer */
+    .drawer-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(23, 45, 77, 0.48);
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .drawer-sheet {
+      width: 100%;
+      height: 76%;
+      background-color: var(--bg-grey);
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 30px rgba(23, 45, 77, 0.25);
+    }
+
+    .drawer-header {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    .toast-banner {
+      position: absolute;
+      top: 48px;
+      left: 16px;
+      right: 16px;
+      z-index: 50;
+      background-color: var(--navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(23, 45, 77, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="phone-frame" id="app-root">
+    <!-- Top Mobile Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="notch"><span class="notch-cam"></span></div>
+      <div class="status-icons">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="14" width="3" height="6" rx="1"/>
+          <rect x="7" y="11" width="3" height="9" rx="1"/>
+          <rect x="12" y="7" width="3" height="13" rx="1"/>
+          <rect x="17" y="3" width="3" height="17" rx="1"/>
+        </svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20"/>
+        </svg>
+        <div style="width:18px;height:10px;border:1.5px solid #172D4D;border-radius:3px;padding:1px;">
+          <div style="width:100%;height:100%;background:#172D4D;border-radius:1px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Banner -->
+    <div id="toast-banner" class="toast-banner">
+      <span id="toast-text">Welcome back!</span>
+      <span style="width:8px;height:8px;border-radius:50%;background:#36B7A0;"></span>
+    </div>
+
+    <!-- Scrollable Screen Container -->
+    <div id="screen-scroll" class="screen-scroll">
+
+      <!-- ==================== 1. HOME TAB ==================== -->
+      <section id="tab-Home" class="tab-panel" style="display:flex;flex-direction:column;gap:16px;">
+        <header class="app-header">
+          <div>
+            <h1 class="app-title">Business Language Learning</h1>
+            <p class="app-subtitle">Your professional language learning platform</p>
+          </div>
+          <button type="button" class="avatar-btn" data-action="nav" data-tab="Profile" aria-label="Profile">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </button>
+        </header>
+
+        <div>
+          <h2 class="greeting-title">Good morning!</h2>
+          <p class="greeting-sub">Ready for your next learning session?</p>
+        </div>
+
+        <!-- Learning Progress Card -->
+        <div class="card">
+          <div class="progress-header">
+            <span class="progress-label">Your learning progress</span>
+            <span id="home-progress-pct" class="progress-pct">65 %</span>
+          </div>
+          <div class="progress-track">
+            <div id="home-progress-bar" class="progress-fill" style="width:65%;"></div>
+          </div>
+          <p id="home-progress-sub" class="progress-sub">13 out of 20 learning modules completed</p>
+        </div>
+
+        <!-- Continue Learning Section -->
+        <div>
+          <h3 class="section-heading">Continue learning</h3>
+          <div class="card" style="display:flex;flex-direction:column;gap:13px;">
+            <div class="unit-row">
+              <div class="unit-left">
+                <div class="unit-icon-box">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                    <path d="M7 11l3-3 2 2 4-4"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="unit-title">Persuasive Copywriting for Landing Pages &amp; Launches</div>
+                  <div class="unit-meta">Marketing · Product Launches</div>
+                </div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </div>
+
+            <div>
+              <span class="pill-mint">12 Minutes</span>
+            </div>
+
+            <button type="button" class="btn-primary" data-action="start-continue-unit">
+              Start learning unit
+            </button>
+          </div>
+        </div>
+
+        <!-- Recommended For You Section -->
+        <div>
+          <h3 class="section-heading">Recommended for you</h3>
+          <div class="card card-clickable" data-action="nav" data-tab="Practice">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+              <div>
+                <div class="unit-title">Conducting a client meeting in English</div>
+                <div class="unit-meta" style="margin-top:4px;">Interactive exercise · Level B2</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:#5C6B80;margin-top:8px;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span>8 Minutes · Tap to launch simulation</span>
+                </div>
+              </div>
+              <span class="pill-mint">B2</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. LEARN TAB ==================== -->
+      <section id="tab-Learn" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:13px;">
+        <!-- Curriculum Overview -->
+        <div id="learn-overview" style="display:flex;flex-direction:column;gap:13px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+            <div>
+              <span class="pill-mint">Marketing Track</span>
+              <h2 class="app-title" style="font-size:20px;margin-top:6px;">Course Curriculum</h2>
+            </div>
+            <button type="button" class="btn-secondary" data-action="nav" data-tab="Home">← Home</button>
+          </div>
+
+          <div class="card" style="padding:13px 15px;">
+            <div class="progress-header" style="margin-bottom:8px;">
+              <span class="progress-label" style="font-size:13px;">Track Progress</span>
+              <span id="learn-track-pct" class="progress-pct" style="font-size:13px;">3 / 6 Units</span>
+            </div>
+            <div class="progress-track" style="height:8px;">
+              <div id="learn-track-bar" class="progress-fill" style="width:50%;"></div>
+            </div>
+          </div>
+
+          <div id="learn-module-cards" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <!-- Dedicated 4-Step Module Lesson View -->
+        <div id="learn-lesson" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <button type="button" class="btn-secondary" data-action="close-module">← All Modules</button>
+            <span id="lesson-unit-counter" class="pill-navy">Unit 1 of 6</span>
+          </div>
+
+          <div class="navy-banner">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span id="lesson-doc-format" style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#36B7A0;">
+                Brand Positioning Statement
+              </span>
+              <span id="lesson-time" style="font-size:11px;color:#CBD5E1;">12 mins</span>
+            </div>
+            <h3 id="lesson-heading" style="font-size:16px;font-weight:700;line-height:1.3;margin-top:4px;"></h3>
+            <p id="lesson-desc" class="hidden"></p>
+          </div>
+
+          <!-- 4 Interactive Step Tabs -->
+          <div class="step-tabs">
+            <button type="button" class="step-tab-btn active" data-action="lesson-step" data-step="vocab">1. Vocab</button>
+            <button type="button" class="step-tab-btn" data-action="lesson-step" data-step="rules">2. Rules</button>
+            <button type="button" class="step-tab-btn" data-action="lesson-step" data-step="examples">3. Examples</button>
+            <button type="button" class="step-tab-btn" data-action="lesson-step" data-step="write">4. Write</button>
+          </div>
+
+          <div id="lesson-step-body" style="display:flex;flex-direction:column;gap:11px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. PRACTICE TAB ==================== -->
+      <section id="tab-Practice" class="tab-panel hidden practice-wrapper">
+        <div class="practice-topbar">
+          <div>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <h2 class="app-title" style="font-size:18px;">Business Roleplay</h2>
+              <span id="practice-badge" class="pill-mint" style="font-size:10px;padding:3px 8px;">Select Scenario</span>
+            </div>
+            <p class="app-subtitle">Live written workplace simulations with AI</p>
+          </div>
+          <button type="button" class="btn-secondary" data-action="reset-practice">New Topic</button>
+        </div>
+
+        <div id="practice-chat-stream" class="chat-stream"></div>
+      </section>
+
+      <!-- ==================== 4. REVIEW TAB ==================== -->
+      <section id="tab-Review" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:13px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <h2 class="app-title" style="font-size:20px;">Review</h2>
+            <p class="app-subtitle">Active recall from your studied marketing modules</p>
+          </div>
+          <button type="button" class="btn-secondary" data-action="nav" data-tab="Home">← Home</button>
+        </div>
+
+        <!-- Scope Selector: Studied/Completed Modules vs All 6 Modules -->
+        <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:11.5px;font-weight:700;color:#172D4D;">Review Pool:</span>
+            <span id="review-scope-badge" class="pill-mint" style="font-size:10.5px;">3 Studied Units</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" id="scope-completed-btn" class="sub-pill-btn active" style="margin:0;" data-action="set-review-scope" data-scope="completed">
+              Studied Units Only
+            </button>
+            <button type="button" id="scope-all-btn" class="sub-pill-btn" style="margin:0;" data-action="set-review-scope" data-scope="all">
+              All 6 Modules
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Review Modes Bar -->
+        <div class="mode-pill-bar">
+          <button type="button" class="mode-pill-btn active" data-action="set-review-mode" data-mode="flashcards">1. Flashcards</button>
+          <button type="button" class="mode-pill-btn" data-action="set-review-mode" data-mode="quiz">2. Recall Quiz</button>
+          <button type="button" class="mode-pill-btn" data-action="set-review-mode" data-mode="compare">3. Good vs. Weak</button>
+        </div>
+
+        <!-- Dynamic Review Workspace -->
+        <div id="review-workspace" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </section>
+
+      <!-- ==================== 5. PROGRESS TAB ==================== -->
+      <section id="tab-Progress" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <h2 class="app-title" style="font-size:20px;">Progress</h2>
+            <p class="app-subtitle">Your CEFR B2 → C1 readiness analytics</p>
+          </div>
+          <button type="button" class="btn-secondary" data-action="nav" data-tab="Home">← Home</button>
+        </div>
+
+        <div class="card">
+          <div class="progress-header">
+            <span class="progress-label">Overall Curriculum</span>
+            <span id="progress-tab-pct" class="progress-pct">65 %</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-tab-bar" class="progress-fill" style="width:65%;"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center;">
+            <div style="background:#F3F5F8;border-radius:12px;padding:10px 6px;">
+              <div id="progress-tab-count" style="font-size:16px;font-weight:700;color:#172D4D;">13/20</div>
+              <div style="font-size:10.5px;color:#5C6B80;margin-top:2px;">Modules</div>
+            </div>
+            <div style="background:#F3F5F8;border-radius:12px;padding:10px 6px;">
+              <div style="font-size:16px;font-weight:700;color:#36B7A0;">7 Days</div>
+              <div style="font-size:10.5px;color:#5C6B80;margin-top:2px;">Streak</div>
+            </div>
+            <div style="background:#F3F5F8;border-radius:12px;padding:10px 6px;">
+              <div style="font-size:16px;font-weight:700;color:#172D4D;">B2+</div>
+              <div style="font-size:10.5px;color:#5C6B80;margin-top:2px;">Current Level</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="progress-label" style="font-size:13.5px;">Skill Breakdown</div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span>Marketing Copywriting</span><span style="font-weight:700;color:#36B7A0;">78%</span>
+            </div>
+            <div class="progress-track" style="height:7px;"><div class="progress-fill" style="width:78%;"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span>Client &amp; Stakeholder Calls</span><span style="font-weight:700;color:#36B7A0;">64%</span>
+            </div>
+            <div class="progress-track" style="height:7px;"><div class="progress-fill" style="width:64%;"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <span>Executive Reporting</span><span style="font-weight:700;color:#36B7A0;">55%</span>
+            </div>
+            <div class="progress-track" style="height:7px;"><div class="progress-fill" style="width:55%;"></div></div>
+          </div>
+        </div>
+
+        <!-- Ask for Feedback Trigger Card -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="pill-mint">AI Performance Evaluation</span>
+            <span style="font-size:11px;color:#5C6B80;">Learn · Review · Practice</span>
+          </div>
+          <div class="unit-title" style="font-size:14.5px;">Personalized Progress Report</div>
+          <p style="font-size:12px;color:#5C6B80;line-height:1.45;">
+            Generate an individualized feedback report based on your completed modules, review recall scores, and live roleplay sessions.
+          </p>
+          <button type="button" id="btn-ask-progress-feedback" class="btn-primary" data-action="generate-progress-feedback">
+            Ask for feedback
+          </button>
+        </div>
+
+        <!-- Generated Evaluation Report & Follow-Up Q&A Chat -->
+        <div id="progress-feedback-panel" class="hidden" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </section>
+
+      <!-- ==================== 6. FEEDBACK TAB ==================== -->
+      <section id="tab-Feedback" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <h2 class="app-title" style="font-size:20px;">Feedback</h2>
+            <p class="app-subtitle">AI coaching scorecards &amp; writing reviews</p>
+          </div>
+          <button type="button" class="btn-secondary" data-action="nav" data-tab="Home">← Home</button>
+        </div>
+
+        <div id="feedback-history-list" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="pill-mint">Latest Roleplay Report</span>
+              <span style="font-size:11px;color:#5C6B80;">Today</span>
+            </div>
+            <div class="unit-title">Live Practice Coaching Available</div>
+            <p style="font-size:12px;color:#5C6B80;line-height:1.45;">
+              Start any workplace roleplay in the <strong>Practice</strong> tab and tap <em>"End practice and ask for feedback"</em> to receive a structured coaching scorecard.
+            </p>
+            <button type="button" class="btn-mint" data-action="nav" data-tab="Practice">Open Practice Roleplay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. PROFILE TAB ==================== -->
+      <section id="tab-Profile" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <h2 class="app-title" style="font-size:20px;">Profile</h2>
+            <p class="app-subtitle">Account &amp; B2B Marketing track settings</p>
+          </div>
+          <button type="button" class="btn-secondary" data-action="nav" data-tab="Home">← Home</button>
+        </div>
+
+        <div class="card" style="display:flex;align-items:center;gap:14px;">
+          <div style="width:48px;height:48px;border-radius:50%;background:#172D4D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;">
+            AM
+          </div>
+          <div>
+            <div class="unit-title" style="font-size:15.5px;">Alex Morgan</div>
+            <div class="unit-meta">Marketing &amp; Growth Lead · Target C1</div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;">
+          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #F1F5F9;">
+            <span style="color:#5C6B80;">Specialization Track</span>
+            <span style="font-weight:700;color:#172D4D;">B2B &amp; Product Marketing</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #F1F5F9;">
+            <span style="color:#5C6B80;">Daily Study Goal</span>
+            <span style="font-weight:700;color:#36B7A0;">15 Minutes / Day</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:#5C6B80;">Feedback Register</span>
+            <span style="font-weight:700;color:#172D4D;">Executive &amp; Consultative</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Practice Bottom Composer (Only shown on Practice tab) -->
+    <div id="practice-composer" class="practice-composer hidden">
+      <div id="practice-active-actions" class="practice-actions-row hidden">
+        <button type="button" class="btn-hint" data-action="practice-hint">💡 Phrase Hint</button>
+        <button type="button" class="btn-end-feedback" data-action="practice-end">
+          <span style="width:7px;height:7px;border-radius:50%;background:#36B7A0;"></span>
+          <span>End practice and ask for feedback</span>
+        </button>
+      </div>
+      <form id="practice-form" class="composer-form">
+        <input id="practice-input" type="text" class="composer-input" placeholder="Select a scenario above or type custom topic..." />
+        <button type="submit" class="composer-send">Send</button>
+      </form>
+    </div>
+
+    <!-- Floating "Open chat" Pill Button -->
+    <button type="button" id="floating-open-chat" class="floating-chat-btn" data-action="open-chat">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+      </svg>
+      <span>Open chat</span>
+    </button>
+
+    <!-- Bottom Navigation Bar (5 Required Items: Home, Review, Learn, Practice, Progress) -->
+    <nav class="bottom-nav" aria-label="Bottom Navigation">
+      <ul class="nav-grid">
+        <li>
+          <button type="button" class="nav-btn active" data-action="nav" data-tab="Home">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span>Home</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-action="nav" data-tab="Review">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>Review</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-action="nav" data-tab="Learn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+            <span>Learn</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-action="nav" data-tab="Practice">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            <span>Practice</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-action="nav" data-tab="Progress">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            <span>Progress</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Slide-Up AI Tutor Chat Drawer -->
+    <div id="chat-drawer" class="drawer-overlay hidden">
+      <div class="drawer-sheet">
+        <div class="drawer-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:50%;background:#36B7A0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">
+              AI
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:700;">Business English Tutor</div>
+              <div style="font-size:11px;color:#36B7A0;font-weight:600;">Online · Instant phrasing &amp; copy help</div>
+            </div>
+          </div>
+          <button type="button" class="drawer-close" data-action="close-chat" aria-label="Close chat">✕</button>
+        </div>
+
+        <div id="tutor-chat-stream" class="chat-stream" style="padding:14px;">
+          <div class="msg-ai">
+            Hello! Need help refining a marketing email, executive pitch, or campaign brief in English?
+          </div>
+          <div class="msg-user">
+            How can I sound more persuasive when presenting Q4 campaign results?
+          </div>
+          <div class="msg-ai">
+            Lead with the headline outcome first: <strong style="color:#36B7A0;">"Our Q4 demand-gen campaign exceeded pipeline targets by 22% while lowering acquisition cost by 11%."</strong>
+          </div>
+        </div>
+
+        <form id="tutor-chat-form" class="composer-form" style="padding:10px 12px;background:#FFFFFF;border-top:1px solid #E2E8F0;">
+          <input id="tutor-chat-input" type="text" class="composer-input" placeholder="Ask your Business English tutor..." />
+          <button type="submit" class="composer-send">Send</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= APP STATE ================= */
+      var state = {
+        activeTab: 'Home',
+        completedModules: 13,
+        totalModules: 20,
+        activeModuleId: null,
+        activeLessonStep: 'vocab',
+        vocabStage: 'flashcards', // 'flashcards' | 'comprehension'
+        vocabCardIndex: 0,
+        vocabCardFlipped: false,
+        vocabShowExample: false,
+        vocabCompIndex: 0,        // 0 = Fill in Blank, 1 = Context Check
+        masteredTerms: {},
+        vocabFillSelections: {}, // key: modId-idx -> selected option string
+        vocabMcqSelections: {},  // key: modId-idx -> chosen option index
+        learnSubView: {
+          rulesTab: 'formula',   // 'formula' | 'dos' | 'donts'
+          ruleItemIndex: 0,      // single item index for dos/donts
+          exampleTab: 'weak',    // 'weak' | 'strong'
+          exampleNoteIndex: 0,   // single critique/highlight index
+          showChecklist: false,
+          showModelAnswer: false
+        },
+        review: {
+          mode: 'flashcards',   // 'flashcards' | 'quiz' | 'compare'
+          scope: 'completed',   // 'completed' | 'all'
+          cardIndex: 0,
+          cardFlipped: false,
+          cardRatings: {},      // key -> 'Again' | 'Hard' | 'Good'
+          quizIndex: 0,
+          quizAnswers: {},      // key -> optionIndex or typed/selected string
+          quizFillChoices: {},  // key -> selected option
+          compareIndex: 0,
+          comparePicks: {}      // id -> { goodId, badId, isCorrect }
+        },
+        practice: {
+          stage: 'select', // 'select' | 'active' | 'ended'
+          scenario: null,
+          turnIndex: 0,
+          userMessages: [],
+          completedSessions: []
+        },
+        progressEval: {
+          generated: false,
+          messages: []
+        }
+      };
+
+      /* ================= 6 MARKETING TEXTBOOK MODULES ================= */
+      var modulesData = [
+        {
+          id: 1,
+          unitLabel: 'Unit 1',
+          title: 'Core Marketing Foundations & Brand Positioning',
+          docFormat: 'Brand Positioning Statement & UVP',
+          duration: '12 mins',
+          completed: true,
+          summary: 'Define Unique Value Propositions (UVP), target buyer personas, and adapt register between B2B and B2C.',
+          vocab: [
+            {
+              term: 'Unique Value Proposition (UVP)',
+              context: 'Positioning & Messaging',
+              def: 'A clear statement explaining the concrete benefit a product delivers, how it solves a pain point, and why it outperforms alternatives.',
+              ex: '"Our UVP centers on cutting invoice reconciliation time by 60% for mid-market finance teams."'
+            },
+            {
+              term: 'Pain Point',
+              context: 'Customer Discovery',
+              def: 'A recurring operational, financial, or strategic problem experienced by prospective customers.',
+              ex: '"Before drafting the positioning statement, we interviewed 20 CMOs to validate their top reporting pain points."'
+            },
+            {
+              term: 'Market Differentiation',
+              context: 'Competitive Strategy',
+              def: 'The strategic process of distinguishing a product or brand from competitors in the minds of target buyers.',
+              ex: '"Without clear market differentiation, enterprise buyers default to comparing vendors on price alone."'
+            },
+            {
+              term: 'Brand Register (B2B vs. B2C)',
+              context: 'Tone & Audience Fit',
+              def: 'The level of formality and persuasion tailored either to business ROI (B2B) or consumer lifestyle (B2C).',
+              ex: '"Shifting from B2C to B2B required replacing playful adjectives with verifiable compliance and ROI metrics."'
+            }
+          ],
+          vocabChecks: {
+            fillBlank: {
+              sentenceBefore: 'To win enterprise budget approvals, our positioning must highlight concrete ROI and clear ',
+              sentenceAfter: ' rather than vague buzzwords.',
+              answer: 'market differentiation',
+              options: ['market differentiation', 'pain point', 'brand register'],
+              explanation: 'Market differentiation explains why your solution stands apart from alternatives in the buyer’s decision process.'
+            },
+            mcq: {
+              question: 'Which statement best describes a strong Unique Value Proposition (UVP)?',
+              options: [
+                'A list of every technical feature built by engineering this sprint',
+                'A clear promise of the specific business outcome and advantage delivered to a target buyer',
+                'An internal slogan that only the marketing team understands'
+              ],
+              correctIndex: 1,
+              explanation: 'A strong UVP connects a defined target buyer to a measurable business outcome and clear competitive advantage.'
+            }
+          },
+          rules: {
+            title: 'How to Write a Brand Positioning Statement',
+            formula: 'For [Target Audience] who [Need / Pain Point], [Brand] is the [Market Category] that [Key Differentiator / Outcome], unlike [Competitors].',
+            dos: [
+              'Anchor the statement in a specific buyer segment rather than "all companies".',
+              'State a measurable business outcome (speed, accuracy, revenue lift, or cost reduction).',
+              'Keep the entire statement under 45 words so internal teams use it consistently.'
+            ],
+            donts: [
+              'Avoid empty buzzwords like "revolutionary", "world-class", or "synergistic" without proof.',
+              'Do not list technical features before explaining why they matter to the buyer.',
+              'Never omit the competitive frame of reference ("unlike manual spreadsheets...").'
+            ]
+          },
+          examples: {
+            weakLabel: 'Generic / Feature-Heavy Draft',
+            weakText: '"CloudSync is an innovative, next-generation software platform with AI tools, dashboards, and cloud storage for companies that want better teamwork and productivity."',
+            weakCritique: [
+              'Vague audience ("companies") fails to identify who holds budget authority.',
+              'Relies on clichés ("innovative, next-generation") with zero tangible differentiation.',
+              'Lists generic features ("dashboards, cloud storage") instead of solving a concrete problem.'
+            ],
+            strongLabel: 'Executive Positioning Statement',
+            strongText: '"For European logistics directors struggling with fragmented shipment tracking, CloudSync is the real-time visibility platform that consolidates carrier data into one predictive dashboard—cutting delivery delays by 28% without replacing existing ERP systems."',
+            strongHighlights: [
+              'Pinpoints the exact decision-maker ("European logistics directors") and operational pain point.',
+              'Delivers a quantified outcome ("cutting delivery delays by 28%") and removes adoption friction.'
+            ]
+          },
+          practice: {
+            prompt: 'You are launching "LexiFlow", an AI contract-review tool for in-house legal teams at fast-growing tech startups that waste 15+ hours a week reviewing routine vendor NDAs. Write a 2–3 sentence Brand Positioning Statement & UVP.',
+            sampleDraft: 'For in-house legal teams at high-growth tech startups bogged down by repetitive vendor NDAs, LexiFlow is the automated contract-review platform that flags compliance risks in under 60 seconds—saving 15 hours per week compared to manual legal review.',
+            modelAnswer: 'For in-house legal counsels at fast-scaling tech companies who lose 15+ hours weekly on routine vendor agreements, LexiFlow is the AI contract-review assistant that pre-screens NDAs against company playbooks in 60 seconds—unlike generic document editors that still require manual clause-by-clause checks.',
+            keywords: ['for', 'legal', 'startup', 'nda', '15', '60', 'platform', 'contract'],
+            rubric: [
+              'Identifies target audience (in-house legal teams at startups)',
+              'States specific pain point & time saved (15+ hours / routine NDAs)',
+              'Defines category and concrete differentiator'
+            ]
+          }
+        },
+        {
+          id: 2,
+          unitLabel: 'Unit 2',
+          title: 'Value-Driven Outreach & Cold Pitching',
+          docFormat: 'B2B Outreach Email & Partner Pitch',
+          duration: '14 mins',
+          completed: true,
+          summary: 'Write concise, high-converting B2B outreach emails using trigger hooks, peer social proof, and low-friction CTAs.',
+          vocab: [
+            {
+              term: 'Trigger Hook (Pattern Interrupt)',
+              context: 'Cold Outreach Opening',
+              def: 'An opening sentence tailored to a prospect’s recent company milestone that separates your email from generic spam.',
+              ex: '"Referencing their DACH market expansion created a natural hook in sentence one."'
+            },
+            {
+              term: 'Social Proof',
+              context: 'Credibility & Trust',
+              def: 'Credible evidence from peer companies or industry benchmarks showing your solution delivers measurable results.',
+              ex: '"Adding one sentence of peer social proof lifted our positive reply rate from 4% to 11%."'
+            },
+            {
+              term: 'Low-Friction Call to Action (CTA)',
+              context: 'Closing Question',
+              def: 'An interest-based closing question asking for brief alignment rather than demanding a 45-minute demo.',
+              ex: '"Use a low-friction CTA such as: Worth a brief 10-minute chat next Tuesday?"'
+            },
+            {
+              term: 'Above the Fold',
+              context: 'Mobile Readability',
+              def: 'The first 50–75 words of an email visible on a mobile phone screen without scrolling.',
+              ex: '"Keep your core value insight above the fold so busy executives grasp relevance in five seconds."'
+            }
+          ],
+          vocabChecks: {
+            fillBlank: {
+              sentenceBefore: 'Sharing how a similar retail brand cut churn by 22% gave our cold email instant ',
+              sentenceAfter: ' before asking for a call.',
+              answer: 'social proof',
+              options: ['social proof', 'trigger hook', 'above the fold'],
+              explanation: 'Social proof uses verifiable peer outcomes to build trust quickly in outbound messages.'
+            },
+            mcq: {
+              question: 'Why should B2B cold outreach emails favor a low-friction CTA?',
+              options: [
+                'Busy executives are more likely to say yes to a brief interest check than a heavy commitment upfront',
+                'Low-friction CTAs let you avoid mentioning any business value',
+                'Prospects prefer being asked for a 60-minute discovery call in the first email'
+              ],
+              correctIndex: 0,
+              explanation: 'Asking a low-friction question lowers cognitive resistance and increases positive reply rates.'
+            }
+          },
+          rules: {
+            title: 'Structure of a High-Converting B2B Cold Email',
+            formula: '1. Personalized Observation (1 line) → 2. Relevant Pain & Insight (2 lines) → 3. Peer Social Proof (1 line) → 4. Interest-Based CTA (1 question).',
+            dos: [
+              'Keep total word count between 75 and 120 words so it reads cleanly on mobile devices.',
+              'Use "you" and "your team" at least twice as often as "we" or "our company".',
+              'End with a single, low-pressure question.'
+            ],
+            donts: [
+              'Never open with "My name is... and I work at..."—prospects read your signature for that.',
+              'Avoid attaching large PDFs or multiple links in a first-touch outreach email.',
+              'Do not use aggressive urgency clichés like "Last chance to book a demo!"'
+            ]
+          },
+          examples: {
+            weakLabel: 'Self-Centered & Pushy Email',
+            weakText: '"Subject: Revolutionary Marketing Software!\nDear Sir/Madam, My name is Tom and I am an Account Director at AdPulse. We are the leading global provider of attribution tools with 50+ features. I would love to schedule a 45-minute call this week to show you our product."',
+            weakCritique: [
+              'Generic salutation ("Dear Sir/Madam") and self-focused opener ("My name is Tom...").',
+              'Zero mention of the recipient’s industry, challenges, or relevant peer outcomes.',
+              'High-friction request ("45-minute call") before establishing any value.'
+            ],
+            strongLabel: 'Concise, Value-Led Outreach Email',
+            strongText: '"Subject: Q4 paid acquisition benchmarks for FinTech teams\nHi Clara, noticed FinPay just rolled out your UK SMB card—congrats on the launch. When scaling into new regions, paid acquisition costs often jump 20–30% due to duplicate channel spend. We recently helped NordPay cut wasted ad spend by 24% in six weeks without changing agencies. Open to a brief 10-minute comparison next Tuesday?"',
+            strongHighlights: [
+              'Opens with a timely trigger event ("UK SMB card rollout") showing genuine research.',
+              'Pairs an industry insight with concrete peer social proof ("NordPay... 24%") and a soft CTA.'
+            ]
+          },
+          practice: {
+            prompt: 'Write a short B2B outreach email (70–110 words) to Liam Carter, VP of E-Commerce at "GreenCart". Mention their recent expansion into Germany, highlight cart-abandonment challenges, share a quick result from a similar retail brand, and end with a low-friction CTA.',
+            sampleDraft: 'Subject: Reducing cart abandonment in GreenCart’s German rollout\nHi Liam, congrats on GreenCart’s expansion into Germany this month. Cross-border checkouts often see higher cart abandonment when local payment preferences create friction. We recently helped EcoShop increase German checkout conversions by 19% in four weeks. Would you be open to a quick 10-minute chat on Thursday to compare notes?',
+            modelAnswer: 'Subject: Quick idea for GreenCart’s German checkout conversion\nHi Liam, saw the news about GreenCart’s expansion into Germany—exciting milestone. Many sustainable retailers expanding into DACH see mobile cart abandonment climb when local payment methods aren’t localized. Last quarter, we helped PureBasket lift German checkout completion by 19% within 30 days. Worth a brief 10-minute chat next Tuesday?',
+            keywords: ['liam', 'germany', 'cart', 'checkout', '19%', 'helped', '10-minute', 'open'],
+            rubric: [
+              'References GreenCart’s German expansion in the opening line',
+              'Connects to cart abandonment or checkout localization friction',
+              'Includes peer social proof and a low-friction question CTA'
+            ]
+          }
+        },
+        {
+          id: 3,
+          unitLabel: 'Unit 3',
+          title: 'Campaign Briefs & Creative Direction',
+          docFormat: 'Marketing Campaign Brief',
+          duration: '15 mins',
+          completed: true,
+          summary: 'Align internal stakeholders and creative agencies with unambiguous objectives, messaging, and KPIs.',
+          vocab: [
+            {
+              term: 'Single-Minded Proposition (SMP)',
+              context: 'Core Campaign Message',
+              def: 'The single core takeaway every creative asset in a campaign must communicate to the target audience.',
+              ex: '"If a campaign brief lists four competing messages, it lacks a single-minded proposition."'
+            },
+            {
+              term: 'Deliverables & Scope',
+              context: 'Agency & Creative Execution',
+              def: 'The exact list of tangible assets, formats, and deadlines required from the creative or media team.',
+              ex: '"Specify aspect ratios and word counts under Deliverables so design isn’t guessing."'
+            },
+            {
+              term: 'Mandatories & Guardrails',
+              context: 'Compliance & Brand Rules',
+              def: 'Non-negotiable brand rules, legal disclaimers, or visual elements that must appear in the campaign.',
+              ex: '"GDPR compliance badges are strict mandatories for all lead-generation landing pages."'
+            },
+            {
+              term: 'Success Metrics (KPIs)',
+              context: 'Performance Targets',
+              def: 'Quantifiable benchmarks used to evaluate campaign performance post-launch (e.g., MQLs, CTR, CPL).',
+              ex: '"Our primary KPI is generating 350 Marketing Qualified Leads at a cost below €45 per lead."'
+            }
+          ],
+          vocabChecks: {
+            fillBlank: {
+              sentenceBefore: 'Listing exact ad formats, aspect ratios, and due dates belongs under ',
+              sentenceAfter: ' in a campaign brief.',
+              answer: 'deliverables & scope',
+              options: ['deliverables & scope', 'mandatories & guardrails', 'single-minded proposition'],
+              explanation: 'Deliverables & Scope defines the concrete assets and timelines expected from the team or agency.'
+            },
+            mcq: {
+              question: 'What is the purpose of a Single-Minded Proposition (SMP) in a campaign brief?',
+              options: [
+                'To keep every ad and landing page focused on one clear core takeaway rather than competing messages',
+                'To list internal budget approvals and invoice numbers',
+                'To replace audience research with creative slang'
+              ],
+              correctIndex: 0,
+              explanation: 'An SMP prevents scattered messaging by anchoring all campaign assets around one primary idea.'
+            }
+          },
+          rules: {
+            title: 'Essential Sections of a Marketing Campaign Brief',
+            formula: '1. Campaign Objective & KPI → 2. Target Audience → 3. Single-Minded Proposition → 4. Channel Deliverables → 5. Tone & Mandatories.',
+            dos: [
+              'Pair every qualitative goal ("increase awareness") with a numeric target and timeframe.',
+              'Specify exact asset formats (e.g., "3 LinkedIn carousel ads, 1 gated guide, 2 nurture emails").',
+              'Define tone of voice using clear contrasts ("Consultative and data-backed, never academic").'
+            ],
+            donts: [
+              'Never write subjective instructions like "Make it go viral" or "Make the logo pop".',
+              'Avoid burying legal or regional compliance rules until after concepts are drafted.',
+              'Do not leave target audience broad ("millennials" or "corporate managers").'
+            ]
+          },
+          examples: {
+            weakLabel: 'Ambiguous & Incomplete Brief',
+            weakText: '"We need a cool social media campaign next month to promote our new HR analytics feature. Target HR people and tell them it saves time and has great reports. Make sure the visuals look modern and bring in lots of leads."',
+            weakCritique: [
+              'No measurable KPI ("lots of leads" cannot guide media spend or bidding).',
+              'Undefined deliverables ("cool social media campaign" leaves formats and channels open to guesswork).',
+              'Generic tone direction ("look modern") gives designers zero brand alignment.'
+            ],
+            strongLabel: 'Structured & Actionable Campaign Brief',
+            strongText: '"Objective: Generate 250 demo requests from Mid-Market HR Directors (200–1,000 employees) in Q2 at <€60 CPL.\nSingle-Minded Proposition: Turn scattered employee survey data into retention action plans in 10 minutes.\nDeliverables: 4 LinkedIn Sponsored Content ads (1:1), 1 interactive ROI calculator landing page, and a 3-email follow-up sequence.\nTone & Mandatories: Consultative, data-backed, warm; must include GDPR compliance badge."',
+            strongHighlights: [
+              'Defines exact audience size, target volume (250 demos), and cost threshold (<€60 CPL).',
+              'Translates product features into a crisp Single-Minded Proposition and concrete deliverables.'
+            ]
+          },
+          practice: {
+            prompt: 'Draft the core section of a Campaign Brief for a B2B Cybersecurity Webinar aimed at IT Directors at healthcare clinics. Include: (1) Objective & KPI, (2) Single-Minded Proposition, and (3) Two specific Deliverables.',
+            sampleDraft: 'Objective & KPI: Drive 400 webinar registrations from Healthcare IT Directors within 3 weeks at a max cost of €25 per registration.\nSingle-Minded Proposition: Protect patient records from ransomware without slowing down clinical workflows.\nDeliverables: 2 LinkedIn single-image ads and 1 dedicated registration landing page with an automated reminder email.',
+            modelAnswer: 'Objective & KPI: Achieve 400 qualified webinar registrations from IT Directors at private healthcare clinics over 21 days (<€25 CPA).\nSingle-Minded Proposition: Safeguard patient data against ransomware attacks without adding login friction for clinical staff.\nDeliverables: 3 targeted LinkedIn Sponsored Ads, 1 conversion-optimized registration landing page, and a 2-part pre-webinar email reminder sequence.',
+            keywords: ['objective', 'kpi', '400', 'healthcare', 'proposition', 'deliverable', 'linkedin', 'landing'],
+            rubric: [
+              'Includes a measurable numeric KPI (registrations / CPA)',
+              'States a clear Single-Minded Proposition for healthcare IT',
+              'Lists specific, actionable marketing deliverables'
+            ]
+          }
+        },
+        {
+          id: 4,
+          unitLabel: 'Unit 4',
+          title: 'Persuasive Copywriting for Landing Pages & Launches',
+          docFormat: 'Landing Page Copy & Product Launch',
+          duration: '12 mins',
+          completed: false,
+          summary: 'Transform technical features into customer outcomes using benefit-driven headlines and friction-reducing CTAs.',
+          vocab: [
+            {
+              term: 'Above-the-Fold Hero Section',
+              context: 'Landing Page Top Block',
+              def: 'The top section of a landing page containing the main headline, supporting subheadline, visual, and primary CTA button.',
+              ex: '"Visitors decide within four seconds whether to scroll, so our hero headline must state the core outcome immediately."'
+            },
+            {
+              term: 'Benefits Over Features',
+              context: 'Persuasive Copywriting',
+              def: 'Copywriting principle that translates what a product does (feature) into how the customer’s business improves (benefit).',
+              ex: '"Automated multi-currency invoicing is a feature; getting paid 9 days faster is the benefit."'
+            },
+            {
+              term: 'Friction-Reducer Micro-Copy',
+              context: 'Conversion Optimization',
+              def: 'Short reassurance text placed right below a CTA button to remove sign-up anxiety (e.g., "No credit card required").',
+              ex: '"Adding \'Setup in 3 minutes • No credit card needed\' under the button lifted trial sign-ups by 14%."'
+            },
+            {
+              term: 'Action-Oriented CTA',
+              context: 'Button Copy',
+              def: 'Button copy describing the immediate value gained rather than a generic command like "Submit".',
+              ex: '"Replace \'Submit Form\' with \'Build My Free Dashboard\' to boost click-through rates."'
+            }
+          ],
+          vocabChecks: {
+            fillBlank: {
+              sentenceBefore: 'Placing "No credit card required • Setup in 3 minutes" beneath a sign-up button is an example of ',
+              sentenceAfter: '.',
+              answer: 'friction-reducer micro-copy',
+              options: ['friction-reducer micro-copy', 'action-oriented cta', 'benefits over features'],
+              explanation: 'Friction-reducer micro-copy addresses hesitation right at the moment a user considers clicking.'
+            },
+            mcq: {
+              question: 'Which example demonstrates "benefits over features" in product launch copy?',
+              options: [
+                '"Built with a Python microservice and 256-bit encryption"',
+                '"Close monthly financial books 4 days faster with automated bank reconciliation"',
+                '"Updated UI icons and new dropdown menus in settings"'
+              ],
+              correctIndex: 1,
+              explanation: 'A benefit shows the practical business improvement ("close books 4 days faster") rather than internal specs.'
+            }
+          },
+          rules: {
+            title: 'High-Converting Landing Page Hero Architecture',
+            formula: 'Hero Headline (Outcome) → Subheadline (How it works + Who it’s for) → Primary CTA + Friction Reducer → 3 Benefit Pillars + Proof.',
+            dos: [
+              'Start headlines with strong action verbs or measurable outcomes ("Cut Monthly Close Time in Half").',
+              'Pair every benefit block with a proof point, metric, or customer quote.',
+              'Write button copy in outcome-focused phrasing ("Launch Your Free Workspace").'
+            ],
+            donts: [
+              'Never use "Submit" or "Click Here" as CTA button copy.',
+              'Avoid dense paragraphs exceeding 3 lines on web landing pages.',
+              'Do not lead with internal version numbers ("Welcome to Platform 2.0!").'
+            ]
+          },
+          examples: {
+            weakLabel: 'Feature-Only Landing Page Copy',
+            weakText: '"Welcome to MetricFlow 2.0!\nWe built a cloud-based SQL connector with automated cron jobs, CSV exports, and customizable widgets. Our backend uses modern APIs for fast data syncing. Click below to submit your details."',
+            weakCritique: [
+              'Headline ("Welcome to MetricFlow 2.0!") wastes prime screen space without communicating value.',
+              'Purely technical jargon ("SQL connector, cron jobs") ignores executive business impact.',
+              'Weak CTA ("Click below to submit your details") offers zero incentive.'
+            ],
+            strongLabel: 'Outcome-Driven Landing Page Hero Copy',
+            strongText: '"Headline: Turn Raw Sales Data into Board-Ready Dashboards in 5 Minutes.\nSubheadline: MetricFlow automatically syncs your CRM and billing tools into live revenue reports—so RevOps teams eliminate manual spreadsheet exports forever.\nCTA: Build Your Free Dashboard → (No credit card required • Connects in 2 clicks)"',
+            strongHighlights: [
+              'Headline promises a clear transformation and timeframe ("Board-Ready Dashboards in 5 Minutes").',
+              'Micro-copy beneath the CTA neutralizes setup and billing friction.'
+            ]
+          },
+          practice: {
+            prompt: 'Write the Hero Section (Headline, Subheadline, and CTA button text) for a product launch landing page for "PulseHR", an automated employee onboarding tool that eliminates paperwork for remote HR managers.',
+            sampleDraft: 'Headline: Onboard New Remote Hires in 10 Minutes—Zero Paperwork.\nSubheadline: PulseHR automates tax forms, IT equipment requests, and welcome schedules in one streamlined workflow built for distributed HR teams.\nCTA: Start Free Onboarding Trial (No credit card required)',
+            modelAnswer: 'Headline: Turn Day-One Paperwork into a Seamless 10-Minute Digital Welcome.\nSubheadline: PulseHR automates compliance forms, laptop provisioning, and first-week checklists so remote HR teams save 6 hours per new hire.\nCTA: Launch Your Free Workspace (Setup in 3 minutes • No credit card needed)',
+            keywords: ['headline', 'subheadline', 'cta', 'hr', 'remote', 'paperwork', 'free'],
+            rubric: [
+              'Includes an outcome-focused Headline',
+              'Explains how it helps remote HR teams in the Subheadline',
+              'Features an action-oriented CTA button label'
+            ]
+          }
+        },
+        {
+          id: 5,
+          unitLabel: 'Unit 5',
+          title: 'Content Marketing, Case Studies & Thought Leadership',
+          docFormat: 'Client Case Study & LinkedIn Post',
+          duration: '14 mins',
+          completed: false,
+          summary: 'Build executive authority with structured Challenge-Solution-Result case studies and LinkedIn thought leadership.',
+          vocab: [
+            {
+              term: 'Challenge–Solution–Result Arc',
+              context: 'Case Study Structure',
+              def: 'The storytelling framework for business case studies: the client’s initial problem, the solution deployed, and quantified outcomes.',
+              ex: '"Structuring every customer story around Challenge–Solution–Result makes ROI immediately scannable."'
+            },
+            {
+              term: 'Thought Leadership',
+              context: 'Executive Content',
+              def: 'Original, insight-led content educating an industry audience on trends or frameworks rather than pitching a product.',
+              ex: '"Our VP’s LinkedIn thought leadership posts generated 18 enterprise inbound inquiries this quarter."'
+            },
+            {
+              term: 'Executive Pull-Quote',
+              context: 'Customer Validation',
+              def: 'A highlighted direct quotation from a client stakeholder validating both the experience and measurable impact.',
+              ex: '"Place an executive pull-quote right beside the results metrics to humanize the numbers."'
+            },
+            {
+              term: 'Scroll-Stopping Hook',
+              context: 'Social & LinkedIn Copy',
+              def: 'The opening 1–2 lines of a LinkedIn post designed to earn a "See more" click via a surprising data point or insight.',
+              ex: '"Start your LinkedIn post with a bold takeaway rather than \'I am excited to announce...\'"'
+            }
+          ],
+          vocabChecks: {
+            fillBlank: {
+              sentenceBefore: 'A strong case study moves logically through the ',
+              sentenceAfter: ' so readers can quickly verify business impact.',
+              answer: 'challenge–solution–result arc',
+              options: ['challenge–solution–result arc', 'scroll-stopping hook', 'executive pull-quote'],
+              explanation: 'The Challenge–Solution–Result arc gives busy B2B readers a clear, verifiable narrative of customer transformation.'
+            },
+            mcq: {
+              question: 'What makes an effective opening for a B2B LinkedIn thought leadership post?',
+              options: [
+                'A sharp observation, benchmark, or point of view that earns attention without sounding like a press release',
+                'A 150-word block of text with no line breaks',
+                'Opening with "We are thrilled to announce that we have a product"'
+              ],
+              correctIndex: 0,
+              explanation: 'Effective thought leadership leads with a useful insight or industry observation rather than self-promotion.'
+            }
+          },
+          rules: {
+            title: 'Writing Credible Case Studies & Thought Leadership',
+            formula: 'Case Study: Client Context + Challenge → Strategic Solution → 3 Hard Metrics + Client Quote. | LinkedIn Post: Contrarian Hook → 3 Bullet Insights → Discussion Prompt.',
+            dos: [
+              'Make the client—not your own company—the hero of the case study.',
+              'Use specific, realistic numbers ("reduced churn from 6.2% to 3.8%") rather than vague claims.',
+              'On LinkedIn, use short 1–2 sentence paragraphs with clean line spacing for mobile readability.'
+            ],
+            donts: [
+              'Avoid starting thought leadership posts with self-congratulatory announcements.',
+              'Never publish anonymous case studies without industry context.',
+              'Do not rely on informal hype words ("super happy", "way better") in B2B stories.'
+            ]
+          },
+          examples: {
+            weakLabel: 'Self-Promotional & Vague Case Study',
+            weakText: '"We worked with a great retail client who had bad inventory issues. They bought our amazing platform and our team worked really hard to set it up. Now their warehouse runs way better and everyone is super happy with our software!"',
+            weakCritique: [
+              'Lacks any industry specifics, baseline numbers, or post-implementation KPIs.',
+              'Centers on praising the vendor ("our amazing platform") instead of the client’s transformation.',
+              'Informal phrasing ("way better", "super happy") undermines B2B credibility.'
+            ],
+            strongLabel: 'Metrics-Backed Case Study Snapshot',
+            strongText: '"Challenge: UrbanThread, a 45-store apparel retailer, was losing €180K quarterly due to stockouts on top-selling sizes.\nSolution: Within 4 weeks, UrbanThread integrated our demand-forecasting engine across all regional warehouses.\nResult: Stockouts dropped by 41% in Q1, unlocking €145K in recovered revenue. \'We now spot regional demand shifts two weeks earlier,\' says Head of Supply Chain Nora Lind."',
+            strongHighlights: [
+              'Follows a crisp Challenge → Solution → Result arc anchored by exact financial metrics.',
+              'Includes an authentic stakeholder pull-quote tying the technology to daily operational decisions.'
+            ]
+          },
+          practice: {
+            prompt: 'Turn these raw notes into a concise 3-part Case Study snapshot (Challenge, Solution, Result): Client = "SolarGrid" (mid-sized energy provider); Problem = manual customer support emails took 48 hours to answer; Action = deployed AI triage routing; Result = response time dropped to 2 hours and CSAT rose to 94%.',
+            sampleDraft: 'Challenge: Mid-sized energy provider SolarGrid struggled with a 48-hour backlog on manual customer support emails.\nSolution: SolarGrid deployed automated AI triage routing to categorize and prioritize incoming inquiries.\nResult: Average response times fell by 96% to just 2 hours, lifting customer satisfaction (CSAT) to 94%.',
+            modelAnswer: 'Challenge: SolarGrid, a mid-sized clean energy provider, faced a 48-hour response bottleneck across thousands of manual customer support emails.\nSolution: The team implemented AI-powered ticket triage to automatically classify urgent billing and outage inquiries.\nResult: First-response time plummeted from 48 hours to 2 hours, boosting overall CSAT to 94% within 60 days.',
+            keywords: ['challenge', 'solution', 'result', 'solargrid', '48', '2', '94'],
+            rubric: [
+              'Clearly separates Challenge, Solution, and Result',
+              'Incorporates the 48-hour to 2-hour response time improvement',
+              'Highlights the 94% CSAT outcome professionally'
+            ]
+          }
+        },
+        {
+          id: 6,
+          unitLabel: 'Unit 6',
+          title: 'Performance Reporting, Insights & Stakeholder Updates',
+          docFormat: 'Campaign Performance Summary',
+          duration: '15 mins',
+          completed: false,
+          summary: 'Communicate marketing KPIs, explain funnel trends, and justify budget reallocations to leadership.',
+          vocab: [
+            {
+              term: 'Return on Ad Spend (ROAS)',
+              context: 'Paid Media Efficiency',
+              def: 'Gross revenue generated for every euro or dollar spent on a specific advertising campaign.',
+              ex: '"Our retargeting campaign delivered a 4.2x ROAS, outperforming cold prospecting by 65%."'
+            },
+            {
+              term: 'Customer Acquisition Cost (CAC)',
+              context: 'Unit Economics',
+              def: 'Total sales and marketing spend divided by the number of new paying customers acquired in a period.',
+              ex: '"By shifting spend to organic search, we lowered blended CAC from €310 to €245."'
+            },
+            {
+              term: 'Executive Summary (BLUF)',
+              context: 'Stakeholder Reporting',
+              def: 'Bottom Line Up Front—leading a report with the headline conclusion and decision needed before raw data.',
+              ex: '"Executives prefer BLUF reporting: state whether we hit target in sentence one, then explain why."'
+            },
+            {
+              term: 'Budget Reallocation',
+              context: 'Resource Optimization',
+              def: 'Shifting unspent or underperforming marketing funds toward higher-converting channels mid-quarter.',
+              ex: '"We recommend a €15K budget reallocation from display ads into LinkedIn lead-gen forms."'
+            }
+          ],
+          vocabChecks: {
+            fillBlank: {
+              sentenceBefore: 'Using ',
+              sentenceAfter: ' means starting a stakeholder update with the headline result and decision needed first.',
+              answer: 'executive summary (bluf)',
+              options: ['executive summary (bluf)', 'customer acquisition cost (cac)', 'budget reallocation'],
+              explanation: 'BLUF (Bottom Line Up Front) respects executive time by presenting key takeaways and decisions before granular metrics.'
+            },
+            mcq: {
+              question: 'What is the strongest way to close a campaign performance update to leadership?',
+              options: [
+                'With a data-backed recommendation on where to scale, optimize, or reallocate budget next',
+                'By saying "Here are all the numbers, let me know what you think"',
+                'By omitting underperforming channels so the report looks positive'
+              ],
+              correctIndex: 0,
+              explanation: 'Stakeholder reports should pair insight with a clear, actionable recommendation.'
+            }
+          },
+          rules: {
+            title: 'Writing an Executive Campaign Performance Update',
+            formula: '1. Headline Takeaway (Status vs. Target) → 2. Key Metrics Snapshot → 3. Root-Cause Insight (The "Why") → 4. Recommended Next Action.',
+            dos: [
+              'Lead with status relative to goal ("Exceeded Q3 MQL target by 12% while reducing CPL by 9%").',
+              'Always explain the "why" behind a metric shift rather than listing raw numbers alone.',
+              'Close with a clear, actionable budget recommendation for leadership approval.'
+            ],
+            donts: [
+              'Never dump raw spreadsheet metrics without interpreting pipeline or revenue impact.',
+              'Avoid hiding underperforming channels—frame them transparently alongside your corrective plan.',
+              'Do not use passive, uncertain phrasing ("We might try changing some ads") when proposing next steps.'
+            ]
+          },
+          examples: {
+            weakLabel: 'Raw Data Dump Without Strategic Insight',
+            weakText: '"Hi team, here are October’s numbers: We got 12,400 impressions, 620 clicks, CTR was 5%, and we spent €4,500. Email open rate was 28% and we got 42 leads. Some ads did okay and others were slower. Let me know what you think."',
+            weakCritique: [
+              'Lists vanity metrics ("impressions, clicks") without comparing against quarterly targets.',
+              'Offers zero diagnostic insight into why certain campaigns slowed down.',
+              'Ends passively ("Let me know what you think") instead of recommending next steps.'
+            ],
+            strongLabel: 'Insight-Driven Stakeholder Update',
+            strongText: '"Executive Summary: October campaigns generated 42 qualified leads at €107 CPL—beating our €120 CPL benchmark by 11%.\nKey Insight: Case-study ads drove 68% of total conversions, whereas broad awareness banners saw a 40% higher cost per click.\nRecommendation: Reallocate €2,000 from broad display banners into case-study retargeting for November to scale MQL volume by an estimated 20%."',
+            strongHighlights: [
+              'Opens with a crisp BLUF comparison against the CPL benchmark.',
+              'Connects channel performance directly to a concrete November budget reallocation proposal.'
+            ]
+          },
+          practice: {
+            prompt: 'Write a brief Stakeholder Performance Update (3–4 sentences) based on these Q4 results: Spent €10,000; generated 125 demo requests (target was 100); LinkedIn ads had the lowest CPL (€65), while Search ads had high clicks but low conversion. Recommend shifting €2,500 into LinkedIn next month.',
+            sampleDraft: 'Executive Summary: Q4 demand generation exceeded our target by 25%, delivering 125 demo requests on a €10,000 budget.\nKey Insight: LinkedIn campaigns drove our most efficient pipeline at €65 CPL, whereas Search ads generated high click volume with weak landing-page conversion.\nNext Step: We recommend reallocating €2,500 from Search into top-performing LinkedIn segments next month while auditing Search landing-page messaging.',
+            modelAnswer: 'Executive Summary: Q4 campaigns delivered 125 qualified demo requests on €10,000 spend, outperforming our 100-demo goal by 25%.\nKey Insight: LinkedIn emerged as our highest-efficiency channel (€65 CPL), while Search ads experienced high clicks but lower post-click conversion.\nRecommendation: Shift €2,500 from Search into LinkedIn lead campaigns next month and refresh the Search landing page to improve conversion rates.',
+            keywords: ['125', '25', 'linkedin', '65', 'search', '2,500', 'recommend'],
+            rubric: [
+              'Highlights beating the 100-demo target (125 demos / +25%)',
+              'Contrasts LinkedIn’s €65 CPL efficiency with Search conversion drop-off',
+              'Recommends shifting €2,500 into LinkedIn next month'
+            ]
+          }
+        }
+      ];
+
+      /* ================= PRACTICE ROLEPLAY SCENARIOS ================= */
+      var practiceScenarios = [
+        {
+          id: 'client-call',
+          title: '1. Client Call & Objection Handling',
+          subtitle: 'Handle a SaaS client questioning renewal ROI',
+          aiRole: 'David Vance, VP of Procurement at NordTech (skeptical enterprise client)',
+          userRole: 'Senior Account & Customer Marketing Manager',
+          opening: 'Good morning. Thanks for making time today. Honestly, as we review our Q3 renewal, my CFO is questioning whether we are seeing enough measurable ROI to justify a 12% price increase.',
+          replies: [
+            'I appreciate the context, but raw login numbers aren’t enough for our finance committee. What concrete efficiency gains or cost savings can you point to from the past six months?',
+            'That is a fair point on onboarding speed. However, our alternative vendor is offering a flat rate for two years. How can you structure this renewal so I can defend it internally?'
+          ],
+          hint: 'I completely understand your CFO’s focus on measurable ROI. Looking at your team’s Q2 benchmarks, automated workflows saved 140 hours per month—which translates to roughly €18,000 in recovered capacity.',
+          upgradeBefore: '"We have a lot of good features and your team uses it a lot so the price is worth it."',
+          upgradeAfter: '"Looking at your Q2 usage benchmarks, your team reduced manual reporting time by 35%, delivering an estimated 3.4x return on your annual subscription."'
+        },
+        {
+          id: 'exec-presentation',
+          title: '2. Executive Presentation & Q&A',
+          subtitle: 'Defend your Q4 marketing strategy to the C-Suite',
+          aiRole: 'Elena Rostova, Chief Financial Officer (analytical, ROI-driven)',
+          userRole: 'Head of Growth & Product Marketing',
+          opening: 'We’ve reviewed your Q4 deck. Shifting 40% of our paid budget out of traditional search and into LinkedIn thought leadership and case studies feels risky. Why shouldn’t we stick with search?',
+          replies: [
+            'Lower cost-per-lead is encouraging, though LinkedIn leads often have longer sales cycles. How quickly do you expect that pipeline to convert into closed-won revenue?',
+            'All right, suppose we approve a 60-day pilot with that reallocation. What exact milestone will tell us by week four whether to scale or pull back?'
+          ],
+          hint: 'While Search captures existing demand, our CAC rose 28% last quarter due to keyword inflation. In contrast, our LinkedIn case-study pilot converted 19% faster into qualified enterprise demos.',
+          upgradeBefore: '"Search is getting expensive so we think LinkedIn will be much better for us."',
+          upgradeAfter: '"Search CAC rose 28% last quarter due to keyword saturation, whereas our LinkedIn case-study funnel delivered a 22% lower cost per qualified opportunity."'
+        },
+        {
+          id: 'contract-negotiation',
+          title: '3. Contract & Budget Negotiation',
+          subtitle: 'Negotiate agency scope & retainer terms',
+          aiRole: 'Marcus Sterling, Managing Partner at Apex Creative Agency',
+          userRole: 'Marketing Operations Director',
+          opening: 'We’re excited to partner on your European product launch. Based on the video and landing-page deliverables you requested, our proposed retainer is €28,000 per month with a six-month minimum commitment.',
+          replies: [
+            'A three-month initial term reduces our resource predictability, which usually carries a 10% rate premium. Could we meet in the middle at a four-month term if we lock in the €25,000 monthly rate?',
+            'That works on our end, provided asset sign-off stays within 48 business hours so we hit your launch date. Are you comfortable writing that turnaround SLA into the agreement?'
+          ],
+          hint: 'We value Apex’s creative track record, though our Q3 budget caps monthly retainers at €25,000. If we commit to a four-month initial scope, can we align on €25,000 per month?',
+          upgradeBefore: '"€28,000 is too expensive for our budget and six months is too long."',
+          upgradeAfter: '"Our approved Q3 budget is capped at €25,000 per month. If we commit to a four-month term upfront, could we align the retainer within that ceiling?"'
+        },
+        {
+          id: 'campaign-pitch',
+          title: '4. Campaign Pitch to Leadership',
+          subtitle: 'Pitch a cross-channel product launch campaign',
+          aiRole: 'Hannah Lindqvist, Chief Marketing Officer',
+          userRole: 'Product Marketing Lead',
+          opening: 'You have five minutes before the board sync. Walk me through the core positioning hook for next month’s enterprise launch and why it will resonate with IT Directors.',
+          replies: [
+            'Strong positioning angle. How are we going to prove that 60-second compliance claim on the landing page so skeptical IT buyers don’t dismiss it as marketing hype?',
+            'Good call on the interactive benchmark. Let’s make sure sales enablement gets a one-page battlecard aligned with that exact message before launch day.'
+          ],
+          hint: 'Our single-minded proposition is simple: cut security audit prep from two weeks to 60 seconds without replacing existing cloud infrastructure—backed by two customer case studies.',
+          upgradeBefore: '"Our campaign talks about how fast and modern our new security tool is."',
+          upgradeAfter: '"Our single-minded proposition focuses on cutting audit preparation from two weeks to 60 seconds—validated by two enterprise customer benchmarks."'
+        },
+        {
+          id: 'stakeholder-feedback',
+          title: '5. Delivering Difficult Stakeholder Feedback',
+          subtitle: 'Address missed deadlines with a partner team',
+          aiRole: 'Liam O’Connor, Product Engineering Lead (defensive about delays)',
+          userRole: 'Senior Product Marketing Manager',
+          opening: 'Look, I know the launch landing page assets are two days behind schedule, but my engineers had to prioritize a critical API patch. Marketing copy changes can wait until Friday, right?',
+          replies: [
+            'I didn’t realize the paid media campaigns were already locked to go live Thursday morning. What is the minimum technical review you need from my team today so you aren’t blocked?',
+            'We can definitely review the integration specs by 3:00 PM today. Let’s lock that in so you have final copy before end of day.'
+          ],
+          hint: 'I completely understand why the API patch took priority. However, our paid media flights launch Thursday morning, so delaying copy past tomorrow puts €15,000 in booked ad spend at risk.',
+          upgradeBefore: '"You guys are late again and now our whole marketing launch is messed up."',
+          upgradeAfter: '"I appreciate that the API patch was urgent; however, because paid media goes live Thursday, delaying sign-off puts our launch window and booked spend at risk."'
+        },
+        {
+          id: 'networking',
+          title: '6. International Conference Networking',
+          subtitle: 'Build rapport & pitch concisely at a B2B summit',
+          aiRole: 'Claire Beaumont, VP of Partnerships at EuroCloud Summit',
+          userRole: 'Growth & Brand Partnerships Lead',
+          opening: 'Hi there! Great keynote session on AI-driven customer retention. I’m Claire—I lead strategic partnerships at EuroCloud. What brings your team to the summit this week?',
+          replies: [
+            'Co-marketing with mid-market FinTech platforms is actually one of our top Q4 priorities. What kind of joint campaigns have worked best for your team recently?',
+            'That sounds very aligned. Here is my card—let’s set up a brief 15-minute intro call next week to explore a joint webinar.'
+          ],
+          hint: 'Nice to meet you, Claire! I lead growth marketing at DataPulse—we help B2B FinTech teams cut customer churn using predictive onboarding, and we’re exploring co-marketing partners here.',
+          upgradeBefore: '"I work in marketing at a software company and we are just looking around for partners."',
+          upgradeAfter: '"I lead growth marketing at DataPulse—we help B2B FinTech teams reduce onboarding churn by 25%, and we’re connecting with complementary cloud partners this week."'
+        }
+      ];
+
+      /* ================= FLASHCARDS FOR REVIEW TAB ================= */
+      var flashcards = [
+        {
+          term: 'Unique Value Proposition (UVP)',
+          def: 'A clear statement explaining the concrete business outcome a product delivers and why it outperforms alternatives.'
+        },
+        {
+          term: 'Bottom Line Up Front (BLUF)',
+          def: 'Executive reporting principle: state the headline conclusion and decision needed in sentence one before detailing supporting data.'
+        },
+        {
+          term: 'Single-Minded Proposition (SMP)',
+          def: 'The one core takeaway every creative asset in a campaign brief must communicate to the target audience.'
+        },
+        {
+          term: 'Low-Friction Call to Action (CTA)',
+          def: 'An interest-based closing question in B2B outreach (e.g., "Worth a brief 10-minute chat?") that minimizes commitment anxiety.'
+        }
+      ];
+
+      /* ================= REVIEW RECALL QUIZ & "GOOD VS. WEAK" DATA ================= */
+      var reviewQuizItems = [
+        {
+          id: 'rq-1',
+          unitId: 1,
+          unitLabel: 'Unit 1 · Positioning',
+          type: 'mcq',
+          question: 'When writing a Brand Positioning Statement, what should come before listing product features?',
+          options: [
+            'The target audience, their core pain point, and the concrete outcome or differentiation',
+            'Internal engineering sprint notes and server specifications',
+            'Generic adjectives such as "innovative" and "world-class"'
+          ],
+          correctIndex: 0,
+          explanation: 'Positioning starts with who the buyer is, what problem they face, and why your solution delivers a distinct outcome.'
+        },
+        {
+          id: 'rq-2',
+          unitId: 2,
+          unitLabel: 'Unit 2 · Outreach',
+          type: 'fill',
+          sentenceBefore: 'A strong B2B outreach email opens with a timely ',
+          sentenceAfter: ' and closes with a low-friction question.',
+          answer: 'trigger hook',
+          options: ['trigger hook', 'blanket discount', '45-minute demand'],
+          explanation: 'A trigger hook references a relevant prospect milestone or trend so the outreach feels timely rather than generic.'
+        },
+        {
+          id: 'rq-3',
+          unitId: 3,
+          unitLabel: 'Unit 3 · Campaign Brief',
+          type: 'mcq',
+          question: 'Which phrase is clearest and most actionable inside a Marketing Campaign Brief?',
+          options: [
+            '"Make the campaign go viral and get lots of leads"',
+            '"Generate 250 demo requests from Mid-Market HR Directors in Q2 at <€60 CPL"',
+            '"Do some social media posts whenever possible"'
+          ],
+          correctIndex: 1,
+          explanation: 'Effective campaign briefs define a specific audience, numeric target, timeframe, and cost benchmark.'
+        },
+        {
+          id: 'rq-4',
+          unitId: 4,
+          unitLabel: 'Unit 4 · Landing Page',
+          type: 'fill',
+          sentenceBefore: 'Effective product launch copy prioritizes customer ',
+          sentenceAfter: ' over raw technical specifications.',
+          answer: 'outcomes & benefits',
+          options: ['outcomes & benefits', 'internal jargon', 'version numbers'],
+          explanation: 'Buyers respond first to how a product improves speed, revenue, or workflow efficiency.'
+        },
+        {
+          id: 'rq-5',
+          unitId: 5,
+          unitLabel: 'Unit 5 · Case Studies',
+          type: 'mcq',
+          question: 'How should a B2B client case study frame success?',
+          options: [
+            'Around the customer’s initial challenge, solution adopted, quantified results, and stakeholder quote',
+            'Around internal agency effort with no numbers or customer context',
+            'As a vague testimonial saying "everyone was super happy"'
+          ],
+          correctIndex: 0,
+          explanation: 'Quantified outcomes paired with a customer quote make B2B case studies credible and persuasive.'
+        },
+        {
+          id: 'rq-6',
+          unitId: 6,
+          unitLabel: 'Unit 6 · Reporting',
+          type: 'fill',
+          sentenceBefore: 'In executive reporting, ',
+          sentenceAfter: ' means stating the headline result and next recommendation right at the top.',
+          answer: 'BLUF (Bottom Line Up Front)',
+          options: ['BLUF (Bottom Line Up Front)', 'raw metric dumping', 'vanity tracking'],
+          explanation: 'Leading with the bottom line helps busy stakeholders grasp performance and decisions immediately.'
+        }
+      ];
+
+      var goodVsWeakComparisons = [
+        {
+          id: 'cmp-1',
+          unitId: 2,
+          unitLabel: 'Unit 2 · B2B Cold Outreach Email',
+          instruction: 'Read both outreach drafts and select which one is WRITTEN WELL and which one is WRITTEN POORLY.',
+          textA: {
+            id: 'A',
+            label: 'Draft A',
+            body: 'Subject: Quick idea for GreenCart’s German rollout\nHi Liam, saw GreenCart just expanded into Germany—congrats on the milestone. Cross-border checkouts often see higher drop-off when local payment methods aren’t tailored. We helped a similar D2C brand cut German checkout abandonment by 19% last quarter. Open to a brief 10-minute chat next Tuesday?'
+          },
+          textB: {
+            id: 'B',
+            label: 'Draft B',
+            body: 'Subject: BEST SOFTWARE EVER!!!\nDear Sir or Madam, My name is Alex and I work at SalesBoost. We have 80 features and are the #1 platform in the world. Please book a 45-minute demo with me this week so I can show you everything.'
+          },
+          wellId: 'A',
+          weakId: 'B',
+          breakdown: 'Draft A is written well because it uses a personalized trigger (German expansion), connects to a real checkout challenge, adds peer proof (-19% abandonment), and ends with a low-friction 10-minute question. Draft B is written poorly due to generic greetings, hype/superlatives, feature-dumping, and a high-friction 45-minute demand.'
+        },
+        {
+          id: 'cmp-2',
+          unitId: 1,
+          unitLabel: 'Unit 1 · Brand Positioning Statement',
+          instruction: 'Which positioning statement is WRITTEN WELL for B2B buyers, and which one is WRITTEN POORLY?',
+          textA: {
+            id: 'A',
+            label: 'Draft A',
+            body: 'We are an innovative, cutting-edge, synergistic AI platform that helps all businesses be better and faster with modern tools and great service.'
+          },
+          textB: {
+            id: 'B',
+            label: 'Draft B',
+            body: 'For mid-market finance teams spending 12+ hours a week matching invoices, LedgerFlow is the automated reconciliation tool that cuts month-end close time by 45%—unlike manual spreadsheet workflows.'
+          },
+          wellId: 'B',
+          weakId: 'A',
+          breakdown: 'Draft B is written well: it names a specific buyer (mid-market finance teams), a concrete pain point (12+ hours matching invoices), a measurable outcome (45% faster close), and a clear alternative. Draft A is written poorly because it relies on empty buzzwords ("innovative, synergistic") and an undefined audience ("all businesses").'
+        },
+        {
+          id: 'cmp-3',
+          unitId: 6,
+          unitLabel: 'Unit 6 · Campaign Performance Update',
+          instruction: 'Choose which stakeholder update is WRITTEN WELL and which one is WRITTEN POORLY.',
+          textA: {
+            id: 'A',
+            label: 'Draft A',
+            body: 'Q4 Summary: We generated 125 qualified demo requests on €10K spend—beating our 100-demo goal by 25%. LinkedIn led efficiency at €65 CPL, whereas Search had strong clicks but lower post-click conversion. Recommendation: Reallocate €2.5K from Search into LinkedIn next month.'
+          },
+          textB: {
+            id: 'B',
+            label: 'Draft B',
+            body: 'Hi, here are some numbers from Q4: impressions were 45,000, clicks were 900, and we spent money on ads. Some stuff worked and some didn’t. Let me know what you want to do next.'
+          },
+          wellId: 'A',
+          weakId: 'B',
+          breakdown: 'Draft A is written well because it leads with target performance (+25% vs. goal), diagnoses channel differences (CPL vs. post-click conversion), and proposes a concrete budget move. Draft B is written poorly because it dumps raw numbers without context, avoids analysis, and pushes decision-making back onto leadership.'
+        }
+      ];
+
+      /* ================= HELPERS ================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var toastEl = document.getElementById('toast-banner');
+        var textEl = document.getElementById('toast-text');
+        if (!toastEl || !textEl) return;
+        textEl.textContent = msg;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('visible');
+        }, 2300);
+      }
+
+      function syncAllProgressDisplays() {
+        var pct = Math.round((state.completedModules / state.totalModules) * 100);
+        var homePct = document.getElementById('home-progress-pct');
+        var homeBar = document.getElementById('home-progress-bar');
+        var homeSub = document.getElementById('home-progress-sub');
+        if (homePct) homePct.textContent = pct + ' %';
+        if (homeBar) homeBar.style.width = pct + '%';
+        if (homeSub) homeSub.textContent = state.completedModules + ' out of ' + state.totalModules + ' learning modules completed';
+
+        var pTabPct = document.getElementById('progress-tab-pct');
+        var pTabBar = document.getElementById('progress-tab-bar');
+        var pTabCount = document.getElementById('progress-tab-count');
+        if (pTabPct) pTabPct.textContent = pct + ' %';
+        if (pTabBar) pTabBar.style.width = pct + '%';
+        if (pTabCount) pTabCount.textContent = state.completedModules + '/' + state.totalModules;
+      }
+
+      /* ================= NAVIGATION SWITCHER ================= */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+
+        // Update active state on bottom nav buttons
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          var btn = navBtns[i];
+          if (btn.getAttribute('data-tab') === tabName) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        }
+
+        // Toggle visible tab panel
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var j = 0; j < panels.length; j++) {
+          panels[j].classList.add('hidden');
+        }
+        var targetPanel = document.getElementById('tab-' + tabName);
+        if (targetPanel) {
+          targetPanel.classList.remove('hidden');
+        }
+
+        var screenScroll = document.getElementById('screen-scroll');
+        var practiceComposer = document.getElementById('practice-composer');
+        var floatingChat = document.getElementById('floating-open-chat');
+
+        if (tabName === 'Practice') {
+          screenScroll.classList.add('practice-mode');
+          practiceComposer.classList.remove('hidden');
+          floatingChat.classList.add('hidden');
+          if (document.getElementById('practice-chat-stream').children.length === 0) {
+            renderPracticeSelection();
+          }
+        } else {
+          screenScroll.classList.remove('practice-mode');
+          practiceComposer.classList.add('hidden');
+          floatingChat.classList.remove('hidden');
+          screenScroll.scrollTop = 0;
+        }
+
+        if (tabName === 'Learn') {
+          renderLearnCurriculum();
+        } else if (tabName === 'Review') {
+          renderReviewWorkspace();
+        }
+      }
+
+      /* ================= LEARN TAB RENDERING ================= */
+      function renderLearnCurriculum() {
+        var doneCount = 0;
+        for (var i = 0; i < modulesData.length; i++) {
+          if (modulesData[i].completed) doneCount++;
+        }
+        var trackPct = Math.round((doneCount / modulesData.length) * 100);
+        document.getElementById('learn-track-pct').textContent = doneCount + ' / ' + modulesData.length + ' Units';
+        document.getElementById('learn-track-bar').style.width = trackPct + '%';
+
+        var container = document.getElementById('learn-module-cards');
+        var html = '';
+        for (var j = 0; j < modulesData.length; j++) {
+          var m = modulesData[j];
+          var badgeHtml = m.completed
+            ? '<span class="pill-mint">✓ Done</span>'
+            : '<span class="pill-amber">Next</span>';
+
+          html +=
+            '<div class="card card-clickable" style="padding:13px 15px;" data-action="open-module" data-module-id="' + m.id + '">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
+                '<div style="display:flex;align-items:center;gap:7px;">' +
+                  '<span class="pill-navy">' + escapeHtml(m.unitLabel) + '</span>' +
+                  '<span style="font-size:11px;color:#5C6B80;">' + escapeHtml(m.duration) + '</span>' +
+                '</div>' +
+                badgeHtml +
+              '</div>' +
+              '<div class="unit-title" style="font-size:14px;">' + escapeHtml(m.title) + '</div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11.5px;">' +
+                '<span style="color:#5C6B80;">' + escapeHtml(m.docFormat) + '</span>' +
+                '<span style="font-weight:700;color:#36B7A0;">Start →</span>' +
+              '</div>' +
+            '</div>';
+        }
+        container.innerHTML = html;
+      }
+
+      function openModule(moduleId) {
+        var mod = null;
+        for (var i = 0; i < modulesData.length; i++) {
+          if (modulesData[i].id === moduleId) {
+            mod = modulesData[i];
+            break;
+          }
+        }
+        if (!mod) return;
+
+        state.activeModuleId = mod.id;
+        state.activeLessonStep = 'vocab';
+        state.vocabStage = 'flashcards';
+        state.vocabCardIndex = 0;
+        state.vocabCardFlipped = false;
+        state.vocabShowExample = false;
+        state.vocabCompIndex = 0;
+        state.learnSubView.rulesTab = 'formula';
+        state.learnSubView.ruleItemIndex = 0;
+        state.learnSubView.exampleTab = 'weak';
+        state.learnSubView.exampleNoteIndex = 0;
+        state.learnSubView.showChecklist = false;
+        state.learnSubView.showModelAnswer = false;
+
+        document.getElementById('learn-overview').classList.add('hidden');
+        document.getElementById('learn-lesson').classList.remove('hidden');
+
+        document.getElementById('lesson-unit-counter').textContent = mod.unitLabel + ' of ' + modulesData.length;
+        document.getElementById('lesson-doc-format').textContent = mod.docFormat;
+        document.getElementById('lesson-time').textContent = mod.duration;
+        document.getElementById('lesson-heading').textContent = mod.title;
+        var descEl = document.getElementById('lesson-desc');
+        if (descEl) descEl.classList.add('hidden');
+
+        setLessonStep('vocab');
+        document.getElementById('screen-scroll').scrollTop = 0;
+      }
+
+      function closeModule() {
+        state.activeModuleId = null;
+        document.getElementById('learn-lesson').classList.add('hidden');
+        document.getElementById('learn-overview').classList.remove('hidden');
+        renderLearnCurriculum();
+      }
+
+      function setLessonStep(stepName) {
+        state.activeLessonStep = stepName;
+        var stepBtns = document.querySelectorAll('.step-tab-btn');
+        for (var i = 0; i < stepBtns.length; i++) {
+          if (stepBtns[i].getAttribute('data-step') === stepName) {
+            stepBtns[i].classList.add('active');
+          } else {
+            stepBtns[i].classList.remove('active');
+          }
+        }
+        renderLessonStepBody();
+      }
+
+      function getCurrentModule() {
+        for (var i = 0; i < modulesData.length; i++) {
+          if (modulesData[i].id === state.activeModuleId) return modulesData[i];
+        }
+        return null;
+      }
+
+      function renderLessonStepBody() {
+        var mod = getCurrentModule();
+        if (!mod) return;
+        var body = document.getElementById('lesson-step-body');
+        var step = state.activeLessonStep;
+
+        if (step === 'vocab') {
+          renderModuleVocabWorkspace(mod, body);
+        } else if (step === 'rules') {
+          var rTab = state.learnSubView.rulesTab || 'formula';
+          var rContent = '';
+
+          if (rTab === 'formula') {
+            rContent =
+              '<div class="formula-box" style="margin:2px 0 0;">' +
+                '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#172D4D;margin-bottom:5px;">Structure Template</div>' +
+                '<div style="font-size:12.5px;font-weight:600;color:#172D4D;line-height:1.5;">' + escapeHtml(mod.rules.formula) + '</div>' +
+              '</div>';
+          } else {
+            var listItems = rTab === 'dos' ? mod.rules.dos : mod.rules.donts;
+            var rIdx = (state.learnSubView.ruleItemIndex || 0) % listItems.length;
+            var isDo = rTab === 'dos';
+
+            rContent =
+              '<div style="background:#F3F5F8;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px;">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+                  '<span style="font-size:11px;font-weight:700;color:' + (isDo ? '#36B7A0' : '#E11D48') + ';">' +
+                    (isDo ? '✓ Best Practice ' : '✕ Pitfall ') + (rIdx + 1) + ' of ' + listItems.length +
+                  '</span>' +
+                  '<div style="display:flex;gap:5px;">' +
+                    '<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:10.5px;" data-action="prev-rule-item">←</button>' +
+                    '<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:10.5px;" data-action="next-rule-item">→</button>' +
+                  '</div>' +
+                '</div>' +
+                '<p style="font-size:12.5px;color:#172D4D;line-height:1.48;min-height:42px;">' + escapeHtml(listItems[rIdx]) + '</p>' +
+              '</div>';
+          }
+
+          body.innerHTML =
+            '<div class="card" style="display:flex;flex-direction:column;gap:11px;">' +
+              '<div style="font-size:13.5px;font-weight:700;color:#172D4D;">' + escapeHtml(mod.rules.title) + '</div>' +
+              '<div class="mode-pill-bar">' +
+                '<button type="button" class="mode-pill-btn ' + (rTab === 'formula' ? 'active' : '') + '" data-action="set-rules-subtab" data-subtab="formula">1. Formula</button>' +
+                '<button type="button" class="mode-pill-btn ' + (rTab === 'dos' ? 'active' : '') + '" data-action="set-rules-subtab" data-subtab="dos">2. Do’s (' + mod.rules.dos.length + ')</button>' +
+                '<button type="button" class="mode-pill-btn ' + (rTab === 'donts' ? 'active' : '') + '" data-action="set-rules-subtab" data-subtab="donts">3. Avoid (' + mod.rules.donts.length + ')</button>' +
+              '</div>' +
+              rContent +
+            '</div>' +
+            '<button type="button" class="btn-primary" data-action="lesson-step" data-step="examples">Next: Examples →</button>';
+        } else if (step === 'examples') {
+          var eTab = state.learnSubView.exampleTab || 'weak';
+          var isWeak = eTab === 'weak';
+          var notesArr = isWeak ? mod.examples.weakCritique : mod.examples.strongHighlights;
+          var nIdx = (state.learnSubView.exampleNoteIndex || 0) % notesArr.length;
+
+          var exCardHtml =
+            '<div class="card" style="border-color:' + (isWeak ? '#FECDD3' : '#36B7A0') + ';display:flex;flex-direction:column;gap:9px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+                '<span class="' + (isWeak ? 'pill-amber' : 'pill-mint') + '" style="' + (isWeak ? 'background:#FFE4E6;color:#BE123C;' : '') + '">' +
+                  escapeHtml(isWeak ? mod.examples.weakLabel : mod.examples.strongLabel) +
+                '</span>' +
+              '</div>' +
+              '<div class="quote-box" style="margin-top:0;background:' + (isWeak ? '#F3F5F8' : 'rgba(54,183,160,0.1)') + ';white-space:pre-line;">' +
+                escapeHtml(isWeak ? mod.examples.weakText : mod.examples.strongText) +
+              '</div>' +
+              '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+                  '<span style="font-size:11px;font-weight:700;color:' + (isWeak ? '#BE123C' : '#36B7A0') + ';">' +
+                    (isWeak ? 'Issue ' : 'Takeaway ') + (nIdx + 1) + ' of ' + notesArr.length +
+                  '</span>' +
+                  '<div style="display:flex;gap:5px;">' +
+                    '<button type="button" class="btn-secondary" style="padding:2px 8px;font-size:10.5px;" data-action="prev-example-note">←</button>' +
+                    '<button type="button" class="btn-secondary" style="padding:2px 8px;font-size:10.5px;" data-action="next-example-note">→</button>' +
+                  '</div>' +
+                '</div>' +
+                '<p style="font-size:12px;color:#334155;line-height:1.42;">' + escapeHtml(notesArr[nIdx]) + '</p>' +
+              '</div>' +
+            '</div>';
+
+          body.innerHTML =
+            '<div class="sub-pill-row" style="margin-bottom:0;">' +
+              '<button type="button" class="sub-pill-btn ' + (isWeak ? 'active' : '') + '" data-action="set-example-subtab" data-subtab="weak">1. Weak Draft</button>' +
+              '<button type="button" class="sub-pill-btn ' + (!isWeak ? 'active' : '') + '" data-action="set-example-subtab" data-subtab="strong">2. Strong Model</button>' +
+            '</div>' +
+            exCardHtml +
+            '<button type="button" class="btn-primary" data-action="lesson-step" data-step="write">Next: Write →</button>';
+        } else if (step === 'write') {
+          var rubricHtml = '';
+          for (var rb = 0; rb < mod.practice.rubric.length; rb++) {
+            rubricHtml += '<li><span style="color:#36B7A0;font-weight:700;">□</span><span>' + escapeHtml(mod.practice.rubric[rb]) + '</span></li>';
+          }
+          var checklistVisible = !!state.learnSubView.showChecklist;
+
+          body.innerHTML =
+            '<div class="card" style="display:flex;flex-direction:column;gap:9px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+                '<span class="pill-mint">' + escapeHtml(mod.docFormat) + '</span>' +
+                '<button type="button" class="btn-secondary" style="padding:4px 9px;font-size:10.5px;" data-action="toggle-write-checklist">' +
+                  (checklistVisible ? 'Hide Tips' : 'Checklist (' + mod.practice.rubric.length + ')') +
+                '</button>' +
+              '</div>' +
+              '<p style="font-size:12px;color:#172D4D;line-height:1.45;">' + escapeHtml(mod.practice.prompt) + '</p>' +
+              (checklistVisible
+                ? '<div style="background:#F3F5F8;border-radius:10px;padding:9px 11px;"><ul class="bullet-list" style="margin-top:0;">' + rubricHtml + '</ul></div>'
+                : '') +
+              '<textarea id="lesson-draft-textarea" class="writing-textarea" style="margin:0;min-height:96px;" placeholder="Write your draft in English..."></textarea>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" class="btn-secondary" style="flex:1;padding:9px;" data-action="load-sample-draft">Sample</button>' +
+                '<button type="button" class="btn-mint" style="flex:1.4;padding:9px;" data-action="evaluate-draft">Check Draft</button>' +
+              '</div>' +
+              '<div id="lesson-draft-feedback"></div>' +
+              '<button type="button" class="btn-primary" data-action="complete-module">Complete Unit ✓</button>' +
+            '</div>';
+        }
+      }
+
+      function evaluateLessonDraft() {
+        var mod = getCurrentModule();
+        var ta = document.getElementById('lesson-draft-textarea');
+        var fb = document.getElementById('lesson-draft-feedback');
+        if (!mod || !ta || !fb) return;
+
+        var text = ta.value.trim();
+        if (!text) {
+          fb.innerHTML = '<div class="quote-box" style="background:#FFFBEB;color:#92400E;">Write a draft or tap <strong>Sample</strong> first.</div>';
+          return;
+        }
+
+        var lower = text.toLowerCase();
+        var matched = 0;
+        for (var i = 0; i < mod.practice.keywords.length; i++) {
+          if (lower.indexOf(mod.practice.keywords[i].toLowerCase()) !== -1) {
+            matched++;
+          }
+        }
+        var scorePct = Math.min(98, Math.max(62, Math.round((matched / mod.practice.keywords.length) * 100)));
+
+        fb.innerHTML =
+          '<div class="quote-box" style="background:#F3F5F8;border:1px solid #36B7A0;margin-top:2px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<strong style="color:#172D4D;">Score: ' + scorePct + '% (' + matched + '/' + mod.practice.keywords.length + ' hits)</strong>' +
+              '<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:10.5px;" data-action="toggle-model-answer">Model Answer</button>' +
+            '</div>' +
+            '<div id="lesson-model-box" class="hidden" style="background:#FFFFFF;padding:9px;border-radius:9px;border:1px solid #E2E8F0;font-size:11.5px;color:#172D4D;line-height:1.42;white-space:pre-line;margin-top:8px;">' +
+              escapeHtml(mod.practice.modelAnswer) +
+            '</div>' +
+          '</div>';
+      }
+
+      function completeCurrentModule() {
+        var mod = getCurrentModule();
+        if (!mod) return;
+        if (!mod.completed) {
+          mod.completed = true;
+          if (state.completedModules < state.totalModules) {
+            state.completedModules++;
+          }
+          syncAllProgressDisplays();
+        }
+        showToast(mod.unitLabel + ' marked as completed!');
+        closeModule();
+      }
+
+      /* ================= INTERACTIVE VOCAB: FLASHCARDS + COMPREHENSION ================= */
+      function getModVocabCardIndex(mod) {
+        if (!mod || !mod.vocab || mod.vocab.length === 0) return 0;
+        return state.vocabCardIndex % mod.vocab.length;
+      }
+
+      function renderModuleVocabWorkspace(mod, body) {
+        var stage = state.vocabStage || 'flashcards';
+        var masteredCount = 0;
+        for (var i = 0; i < mod.vocab.length; i++) {
+          if (state.masteredTerms[mod.id + '-' + i]) masteredCount++;
+        }
+
+        var html =
+          '<div class="sub-pill-row" style="margin-bottom:0;">' +
+            '<button type="button" class="sub-pill-btn ' + (stage === 'flashcards' ? 'active' : '') + '" data-action="set-vocab-stage" data-stage="flashcards">' +
+              'A. Cards (' + masteredCount + '/' + mod.vocab.length + ')' +
+            '</button>' +
+            '<button type="button" class="sub-pill-btn ' + (stage === 'comprehension' ? 'active' : '') + '" data-action="set-vocab-stage" data-stage="comprehension">' +
+              'B. Quick Quiz (2)' +
+            '</button>' +
+          '</div>';
+
+        if (stage === 'flashcards') {
+          var idx = getModVocabCardIndex(mod);
+          var card = mod.vocab[idx];
+          var cardKey = mod.id + '-' + idx;
+          var isMastered = !!state.masteredTerms[cardKey];
+
+          html +=
+            '<div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#5C6B80;">' +
+              '<span>Tap card to flip</span>' +
+              '<span style="font-weight:700;color:#172D4D;">' + (idx + 1) + ' / ' + mod.vocab.length + '</span>' +
+            '</div>' +
+            '<div class="flip-scene" data-action="flip-vocab-card">' +
+              '<div class="flip-card ' + (state.vocabCardFlipped ? 'is-flipped' : '') + '">' +
+                '<div class="flip-face">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+                    '<span class="pill-mint">' + escapeHtml(card.context) + '</span>' +
+                    (isMastered ? '<span class="pill-navy" style="background:#36B7A0;">Mastered</span>' : '') +
+                  '</div>' +
+                  '<div style="text-align:center;padding:10px 4px;">' +
+                    '<div style="font-size:16.5px;font-weight:700;color:#172D4D;line-height:1.3;">' + escapeHtml(card.term) + '</div>' +
+                  '</div>' +
+                  '<div style="font-size:11px;color:#36B7A0;font-weight:700;text-align:right;">Flip ↻</div>' +
+                '</div>' +
+                '<div class="flip-face flip-face-back">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+                    '<span style="font-size:10.5px;font-weight:700;color:#36B7A0;">' + escapeHtml(card.term) + '</span>' +
+                    '<button type="button" style="background:rgba(255,255,255,0.14);color:#FFFFFF;border:none;border-radius:7px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer;" data-action="toggle-vocab-example">' +
+                      (state.vocabShowExample ? 'Hide Example' : 'Example') +
+                    '</button>' +
+                  '</div>' +
+                  '<p style="font-size:12.5px;line-height:1.45;color:#FFFFFF;margin:6px 0;">' + escapeHtml(card.def) + '</p>' +
+                  (state.vocabShowExample
+                    ? '<div style="background:rgba(255,255,255,0.1);border-radius:9px;padding:7px 9px;font-size:11px;color:#E2E8F0;line-height:1.38;"><em>' + escapeHtml(card.ex) + '</em></div>'
+                    : '<div style="font-size:10.5px;color:#CBD5E1;">Tap card to flip back</div>') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:7px;">' +
+              '<button type="button" class="btn-secondary" style="padding:9px 8px;" data-action="prev-vocab-card">← Prev</button>' +
+              '<button type="button" class="btn-secondary" style="padding:9px 8px;border-color:' + (isMastered ? '#36B7A0' : '#E2E8F0') + ';" data-action="toggle-master-vocab">' +
+                (isMastered ? '✓ Mastered' : 'Mastered') +
+              '</button>' +
+              '<button type="button" class="btn-secondary" style="padding:9px 8px;" data-action="next-vocab-card">Next →</button>' +
+            '</div>' +
+            '<button type="button" class="btn-primary" data-action="set-vocab-stage" data-stage="comprehension">' +
+              'Next: Quick Quiz →' +
+            '</button>';
+        } else {
+          // Stage B: One focused question at a time (0 = Fill in Blank, 1 = Context Check)
+          var qIdx = state.vocabCompIndex || 0;
+
+          if (qIdx === 0) {
+            var fill = mod.vocabChecks.fillBlank;
+            var fillKey = mod.id + '-fill';
+            var chosenFill = state.vocabFillSelections[fillKey] || '';
+
+            var blankDisplay = chosenFill
+              ? '<strong style="color:#36B7A0;text-decoration:underline;">' + escapeHtml(chosenFill) + '</strong>'
+              : '<span style="display:inline-block;min-width:86px;border-bottom:2px solid #172D4D;color:#5C6B80;padding:0 5px;">[tap below]</span>';
+
+            var chipsHtml = '';
+            for (var c = 0; c < fill.options.length; c++) {
+              var opt = fill.options[c];
+              var isSel = chosenFill === opt;
+              chipsHtml +=
+                '<button type="button" class="word-chip ' + (isSel ? 'selected' : '') + '" data-action="pick-vocab-fill" data-value="' + escapeHtml(opt) + '">' +
+                  escapeHtml(opt) +
+                '</button>';
+            }
+
+            var fillFeedbackHtml = '';
+            if (chosenFill) {
+              var fillOk = chosenFill.toLowerCase() === fill.answer.toLowerCase();
+              fillFeedbackHtml =
+                '<div class="quote-box" style="margin-top:2px;background:' + (fillOk ? 'rgba(54, 183, 160, 0.14)' : '#FEF2F2') + ';color:' + (fillOk ? '#172D4D' : '#991B1B') + ';">' +
+                  '<strong>' + (fillOk ? '✓ Correct!' : 'Answer: "' + escapeHtml(fill.answer) + '".') + '</strong> ' +
+                  escapeHtml(fill.explanation) +
+                '</div>';
+            }
+
+            html +=
+              '<div class="card" style="display:flex;flex-direction:column;gap:10px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<span class="pill-mint">Question 1 of 2 · Fill Blank</span>' +
+                  '<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:10.5px;" data-action="set-vocab-stage" data-stage="flashcards">← Cards</button>' +
+                '</div>' +
+                '<p style="font-size:12.5px;color:#172D4D;line-height:1.55;">' +
+                  escapeHtml(fill.sentenceBefore) + blankDisplay + escapeHtml(fill.sentenceAfter) +
+                '</p>' +
+                '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + chipsHtml + '</div>' +
+                fillFeedbackHtml +
+              '</div>' +
+              '<button type="button" class="btn-primary" data-action="set-vocab-comp-index" data-index="1">Next Question (2/2) →</button>';
+          } else {
+            var mcq = mod.vocabChecks.mcq;
+            var mcqKey = mod.id + '-mcq';
+            var chosenMcq = typeof state.vocabMcqSelections[mcqKey] === 'number' ? state.vocabMcqSelections[mcqKey] : null;
+
+            var mcqOptsHtml = '';
+            for (var mIdx = 0; mIdx < mcq.options.length; mIdx++) {
+              var cls = 'choice-option-btn';
+              if (chosenMcq !== null) {
+                if (mIdx === mcq.correctIndex) cls += ' correct';
+                else if (mIdx === chosenMcq) cls += ' wrong';
+              }
+              mcqOptsHtml +=
+                '<button type="button" class="' + cls + '" data-action="pick-vocab-mcq" data-opt-index="' + mIdx + '">' +
+                  escapeHtml(mcq.options[mIdx]) +
+                '</button>';
+            }
+
+            var mcqFeedbackHtml = '';
+            if (chosenMcq !== null) {
+              var mcqOk = chosenMcq === mcq.correctIndex;
+              mcqFeedbackHtml =
+                '<div class="quote-box" style="margin-top:2px;background:' + (mcqOk ? 'rgba(54, 183, 160, 0.14)' : '#FFFBEB') + ';color:#172D4D;">' +
+                  '<strong>' + (mcqOk ? '✓ Correct!' : 'Note:') + '</strong> ' +
+                  escapeHtml(mcq.explanation) +
+                '</div>';
+            }
+
+            html +=
+              '<div class="card" style="display:flex;flex-direction:column;gap:9px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<span class="pill-navy">Question 2 of 2 · Context</span>' +
+                  '<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:10.5px;" data-action="set-vocab-comp-index" data-index="0">← Q1</button>' +
+                '</div>' +
+                '<p style="font-size:12.5px;font-weight:700;color:#172D4D;line-height:1.4;">' + escapeHtml(mcq.question) + '</p>' +
+                '<div style="display:flex;flex-direction:column;gap:7px;">' + mcqOptsHtml + '</div>' +
+                mcqFeedbackHtml +
+              '</div>' +
+              '<button type="button" class="btn-primary" data-action="lesson-step" data-step="rules">Next: Rules →</button>';
+          }
+        }
+
+        body.innerHTML = html;
+      }
+
+      /* ================= REVIEW TAB THREE-MODE WORKSPACE ================= */
+      function getReviewPoolModules() {
+        if (state.review.scope === 'all') {
+          return modulesData;
+        }
+        var studied = [];
+        for (var i = 0; i < modulesData.length; i++) {
+          if (modulesData[i].completed) studied.push(modulesData[i]);
+        }
+        return studied.length > 0 ? studied : modulesData.slice(0, 3);
+      }
+
+      function getReviewFlashcardDeck() {
+        var pool = getReviewPoolModules();
+        var cards = [];
+        for (var i = 0; i < pool.length; i++) {
+          var mod = pool[i];
+          for (var v = 0; v < mod.vocab.length; v++) {
+            cards.push({
+              key: mod.id + '-' + v,
+              unitLabel: mod.unitLabel,
+              context: cardContextOrFormat(mod.vocab[v], mod.docFormat),
+              term: mod.vocab[v].term,
+              def: mod.vocab[v].def,
+              ex: mod.vocab[v].ex
+            });
+          }
+        }
+        return cards;
+      }
+
+      function cardContextOrFormat(vocabItem, fallbackFormat) {
+        return vocabItem.context || fallbackFormat;
+      }
+
+      function getFilteredQuizItems() {
+        var pool = getReviewPoolModules();
+        var allowedIds = {};
+        for (var i = 0; i < pool.length; i++) allowedIds[pool[i].id] = true;
+        var filtered = [];
+        for (var q = 0; q < reviewQuizItems.length; q++) {
+          if (allowedIds[reviewQuizItems[q].unitId]) filtered.push(reviewQuizItems[q]);
+        }
+        return filtered.length > 0 ? filtered : reviewQuizItems;
+      }
+
+      function getFilteredComparisons() {
+        var pool = getReviewPoolModules();
+        var allowedIds = {};
+        for (var i = 0; i < pool.length; i++) allowedIds[pool[i].id] = true;
+        var filtered = [];
+        for (var c = 0; c < goodVsWeakComparisons.length; c++) {
+          if (allowedIds[goodVsWeakComparisons[c].unitId]) filtered.push(goodVsWeakComparisons[c]);
+        }
+        return filtered.length > 0 ? filtered : goodVsWeakComparisons;
+      }
+
+      function renderReviewWorkspace() {
+        var pool = getReviewPoolModules();
+        var badge = document.getElementById('review-scope-badge');
+        if (badge) {
+          badge.textContent = state.review.scope === 'all'
+            ? 'All 6 Units Active'
+            : pool.length + ' Studied Units Active';
+        }
+
+        var compBtn = document.getElementById('scope-completed-btn');
+        var allBtn = document.getElementById('scope-all-btn');
+        if (compBtn && allBtn) {
+          compBtn.classList.toggle('active', state.review.scope === 'completed');
+          allBtn.classList.toggle('active', state.review.scope === 'all');
+        }
+
+        var modeBtns = document.querySelectorAll('.mode-pill-btn');
+        for (var i = 0; i < modeBtns.length; i++) {
+          var mBtn = modeBtns[i];
+          mBtn.classList.toggle('active', mBtn.getAttribute('data-mode') === state.review.mode);
+        }
+
+        var ws = document.getElementById('review-workspace');
+        if (!ws) return;
+
+        if (state.review.mode === 'flashcards') {
+          renderReviewFlashcards(ws);
+        } else if (state.review.mode === 'quiz') {
+          renderReviewQuiz(ws);
+        } else if (state.review.mode === 'compare') {
+          renderReviewGoodVsWeak(ws);
+        }
+      }
+
+      function renderReviewFlashcards(ws) {
+        var deck = getReviewFlashcardDeck();
+        if (state.review.cardIndex >= deck.length) state.review.cardIndex = 0;
+        var idx = state.review.cardIndex;
+        var card = deck[idx];
+        var lastRating = state.review.cardRatings[card.key] || null;
+
+        ws.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#5C6B80;">' +
+            '<span><strong>' + escapeHtml(card.unitLabel) + '</strong> · ' + escapeHtml(card.context) + '</span>' +
+            '<span style="font-weight:700;color:#172D4D;">Card ' + (idx + 1) + ' / ' + deck.length + '</span>' +
+          '</div>' +
+          '<div class="flip-scene" data-action="flip-review-card">' +
+            '<div class="flip-card ' + (state.review.cardFlipped ? 'is-flipped' : '') + '">' +
+              '<div class="flip-face">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<span class="pill-navy">' + escapeHtml(card.unitLabel) + '</span>' +
+                  (lastRating ? '<span class="pill-mint">Rated: ' + escapeHtml(lastRating) + '</span>' : '<span style="font-size:11px;color:#5C6B80;">Recall Term</span>') +
+                '</div>' +
+                '<div style="text-align:center;padding:12px 4px;">' +
+                  '<div style="font-size:16.5px;font-weight:700;color:#172D4D;">' + escapeHtml(card.term) + '</div>' +
+                  '<div style="font-size:11.5px;color:#5C6B80;margin-top:6px;">Tap card to reveal definition &amp; example</div>' +
+                '</div>' +
+                '<div style="font-size:11px;font-weight:700;color:#36B7A0;">Tap to flip ↻</div>' +
+              '</div>' +
+              '<div class="flip-face flip-face-back">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<span style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#36B7A0;">' + escapeHtml(card.term) + '</span>' +
+                  '<span style="font-size:11px;color:#CBD5E1;">Tap to flip</span>' +
+                '</div>' +
+                '<p style="font-size:12.5px;line-height:1.45;color:#FFFFFF;margin:8px 0;">' + escapeHtml(card.def) + '</p>' +
+                '<div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#E2E8F0;">' +
+                  '<em>' + escapeHtml(card.ex) + '</em>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px;">' +
+            '<div style="font-size:11.5px;font-weight:700;color:#172D4D;">How well did you recall this?</div>' +
+            '<div style="display:flex;gap:7px;">' +
+              '<button type="button" class="rating-btn" style="border-color:#FCA5A5;color:#991B1B;" data-action="rate-review-card" data-rating="Again">Again</button>' +
+              '<button type="button" class="rating-btn" style="border-color:#FCD34D;color:#92400E;" data-action="rate-review-card" data-rating="Hard">Hard</button>' +
+              '<button type="button" class="rating-btn" style="border-color:#36B7A0;background:rgba(54,183,160,0.12);color:#172D4D;" data-action="rate-review-card" data-rating="Good">Good ✓</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderReviewQuiz(ws) {
+        var items = getFilteredQuizItems();
+        if (state.review.quizIndex >= items.length) state.review.quizIndex = 0;
+        var idx = state.review.quizIndex;
+        var qItem = items[idx];
+
+        // Count total correct answers across quiz items
+        var score = 0;
+        var answeredCount = 0;
+        for (var k = 0; k < reviewQuizItems.length; k++) {
+          var item = reviewQuizItems[k];
+          if (item.type === 'mcq' && typeof state.review.quizAnswers[item.id] === 'number') {
+            answeredCount++;
+            if (state.review.quizAnswers[item.id] === item.correctIndex) score++;
+          } else if (item.type === 'fill' && state.review.quizFillChoices[item.id]) {
+            answeredCount++;
+            if (state.review.quizFillChoices[item.id].toLowerCase() === item.answer.toLowerCase()) score++;
+          }
+        }
+
+        var bodyHtml = '';
+        if (qItem.type === 'mcq') {
+          var chosenIdx = typeof state.review.quizAnswers[qItem.id] === 'number' ? state.review.quizAnswers[qItem.id] : null;
+          var optsHtml = '';
+          for (var o = 0; o < qItem.options.length; o++) {
+            var cls = 'choice-option-btn';
+            if (chosenIdx !== null) {
+              if (o === qItem.correctIndex) cls += ' correct';
+              else if (o === chosenIdx) cls += ' wrong';
+            }
+            optsHtml +=
+              '<button type="button" class="' + cls + '" data-action="answer-review-mcq" data-qid="' + qItem.id + '" data-opt-index="' + o + '">' +
+                escapeHtml(qItem.options[o]) +
+              '</button>';
+          }
+          var fbHtml = '';
+          if (chosenIdx !== null) {
+            var ok = chosenIdx === qItem.correctIndex;
+            fbHtml =
+              '<div class="quote-box" style="background:' + (ok ? 'rgba(54,183,160,0.14)' : '#FFFBEB') + ';color:#172D4D;">' +
+                '<strong>' + (ok ? '✓ Correct!' : 'Not quite:') + '</strong> ' + escapeHtml(qItem.explanation) +
+              '</div>';
+          }
+          bodyHtml =
+            '<p style="font-size:13px;font-weight:700;color:#172D4D;line-height:1.42;">' + escapeHtml(qItem.question) + '</p>' +
+            '<div style="display:flex;flex-direction:column;gap:7px;">' + optsHtml + '</div>' +
+            fbHtml;
+        } else {
+          var chosenWord = state.review.quizFillChoices[qItem.id] || '';
+          var slotText = chosenWord
+            ? '<strong style="color:#36B7A0;text-decoration:underline;">' + escapeHtml(chosenWord) + '</strong>'
+            : '<span style="border-bottom:2px solid #172D4D;padding:0 8px;color:#5C6B80;">[choose phrase]</span>';
+
+          var chips = '';
+          for (var w = 0; w < qItem.options.length; w++) {
+            var word = qItem.options[w];
+            chips +=
+              '<button type="button" class="word-chip ' + (chosenWord === word ? 'selected' : '') + '" data-action="answer-review-fill" data-qid="' + qItem.id + '" data-value="' + escapeHtml(word) + '">' +
+                escapeHtml(word) +
+              '</button>';
+          }
+          var fillFb = '';
+          if (chosenWord) {
+            var fOk = chosenWord.toLowerCase() === qItem.answer.toLowerCase();
+            fillFb =
+              '<div class="quote-box" style="background:' + (fOk ? 'rgba(54,183,160,0.14)' : '#FEF2F2') + ';color:' + (fOk ? '#172D4D' : '#991B1B') + ';">' +
+                '<strong>' + (fOk ? '✓ Correct!' : 'Expected: "' + escapeHtml(qItem.answer) + '".') + '</strong> ' + escapeHtml(qItem.explanation) +
+              '</div>';
+          }
+          bodyHtml =
+            '<p style="font-size:13px;color:#172D4D;line-height:1.55;">' +
+              escapeHtml(qItem.sentenceBefore) + slotText + escapeHtml(qItem.sentenceAfter) +
+            '</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + chips + '</div>' +
+            fillFb;
+        }
+
+        ws.innerHTML =
+          '<div class="card" style="display:flex;flex-direction:column;gap:10px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<span class="pill-mint">' + escapeHtml(qItem.unitLabel) + '</span>' +
+              '<span style="font-size:11.5px;font-weight:700;color:#172D4D;">Score: ' + score + '/' + (answeredCount || items.length) + ' · Q' + (idx + 1) + '/' + items.length + '</span>' +
+            '</div>' +
+            bodyHtml +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding-top:6px;">' +
+              '<button type="button" class="btn-secondary" style="flex:1;padding:10px;" data-action="prev-review-quiz">← Previous</button>' +
+              '<button type="button" class="btn-primary" style="flex:1;padding:10px;" data-action="next-review-quiz">Next Question →</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderReviewGoodVsWeak(ws) {
+        var list = getFilteredComparisons();
+        if (state.review.compareIndex >= list.length) state.review.compareIndex = 0;
+        var idx = state.review.compareIndex;
+        var cmp = list[idx];
+        var savedPick = state.review.comparePicks[cmp.id] || null;
+
+        var aCardCls = 'text-compare-card';
+        var bCardCls = 'text-compare-card';
+        var aTag = '<span class="pill-navy" style="background:#E2E8F0;color:#172D4D;">Unrated Draft</span>';
+        var bTag = '<span class="pill-navy" style="background:#E2E8F0;color:#172D4D;">Unrated Draft</span>';
+
+        if (savedPick) {
+          if (savedPick.goodId === 'A') {
+            aCardCls += ' picked-good';
+            aTag = '<span class="pill-mint">You Picked: Well Written</span>';
+          } else {
+            aCardCls += ' picked-bad';
+            aTag = '<span class="pill-amber">You Picked: Needs Work</span>';
+          }
+          if (savedPick.goodId === 'B') {
+            bCardCls += ' picked-good';
+            bTag = '<span class="pill-mint">You Picked: Well Written</span>';
+          } else {
+            bCardCls += ' picked-bad';
+            bTag = '<span class="pill-amber">You Picked: Needs Work</span>';
+          }
+        }
+
+        var resultBannerHtml = '';
+        if (savedPick) {
+          resultBannerHtml =
+            '<div class="card" style="border-color:' + (savedPick.isCorrect ? '#36B7A0' : '#F59E0B') + ';display:flex;flex-direction:column;gap:7px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                '<span style="font-size:13px;font-weight:700;color:#172D4D;">' +
+                  (savedPick.isCorrect ? '✓ Accurate Evaluation!' : '✗ Check the Critique Below') +
+                '</span>' +
+                '<span class="pill-mint">Well Written: Draft ' + cmp.wellId + '</span>' +
+              '</div>' +
+              '<p style="font-size:12px;color:#334155;line-height:1.45;">' + escapeHtml(cmp.breakdown) + '</p>' +
+            '</div>';
+        }
+
+        ws.innerHTML =
+          '<div class="card" style="padding:13px;display:flex;flex-direction:column;gap:5px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<span class="pill-mint">' + escapeHtml(cmp.unitLabel) + '</span>' +
+              '<span style="font-size:11.5px;font-weight:700;color:#172D4D;">Set ' + (idx + 1) + ' of ' + list.length + '</span>' +
+            '</div>' +
+            '<p style="font-size:12.5px;font-weight:700;color:#172D4D;line-height:1.4;margin-top:3px;">' + escapeHtml(cmp.instruction) + '</p>' +
+          '</div>' +
+
+          '<div class="' + aCardCls + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+              '<span style="font-size:13px;font-weight:700;color:#172D4D;">' + escapeHtml(cmp.textA.label) + '</span>' +
+              aTag +
+            '</div>' +
+            '<div style="font-size:12px;color:#334155;line-height:1.45;white-space:pre-line;background:#F3F5F8;padding:10px;border-radius:10px;">' +
+              escapeHtml(cmp.textA.body) +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">' +
+              '<button type="button" class="btn-mint" style="padding:8px 10px;font-size:11.5px;" data-action="grade-compare" data-cmp-id="' + cmp.id + '" data-choice="A-good">✓ Written Well</button>' +
+              '<button type="button" class="btn-secondary" style="padding:8px 10px;font-size:11.5px;" data-action="grade-compare" data-cmp-id="' + cmp.id + '" data-choice="A-bad">✕ Written Poorly</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="' + bCardCls + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+              '<span style="font-size:13px;font-weight:700;color:#172D4D;">' + escapeHtml(cmp.textB.label) + '</span>' +
+              bTag +
+            '</div>' +
+            '<div style="font-size:12px;color:#334155;line-height:1.45;white-space:pre-line;background:#F3F5F8;padding:10px;border-radius:10px;">' +
+              escapeHtml(cmp.textB.body) +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">' +
+              '<button type="button" class="btn-mint" style="padding:8px 10px;font-size:11.5px;" data-action="grade-compare" data-cmp-id="' + cmp.id + '" data-choice="B-good">✓ Written Well</button>' +
+              '<button type="button" class="btn-secondary" style="padding:8px 10px;font-size:11.5px;" data-action="grade-compare" data-cmp-id="' + cmp.id + '" data-choice="B-bad">✕ Written Poorly</button>' +
+            '</div>' +
+          '</div>' +
+
+          resultBannerHtml +
+
+          '<div style="display:flex;justify-content:space-between;gap:8px;">' +
+            '<button type="button" class="btn-secondary" style="flex:1;padding:10px;" data-action="prev-compare">← Previous Set</button>' +
+            '<button type="button" class="btn-primary" style="flex:1;padding:10px;" data-action="next-compare">Next Set →</button>' +
+          '</div>';
+      }
+
+      /* ================= PRACTICE TAB ROLEPLAY ENGINE ================= */
+      function renderPracticeSelection() {
+        state.practice.stage = 'select';
+        state.practice.scenario = null;
+        state.practice.turnIndex = 0;
+        state.practice.userMessages = [];
+
+        document.getElementById('practice-badge').textContent = 'Select Scenario';
+        document.getElementById('practice-active-actions').classList.add('hidden');
+        document.getElementById('practice-input').placeholder = 'Select a scenario above or type custom topic...';
+
+        var stream = document.getElementById('practice-chat-stream');
+        var cardsHtml = '';
+        for (var i = 0; i < practiceScenarios.length; i++) {
+          var s = practiceScenarios[i];
+          cardsHtml +=
+            '<button type="button" class="scenario-btn" data-action="select-scenario" data-scenario-id="' + s.id + '">' +
+              '<div class="scenario-btn-title">' + escapeHtml(s.title) + '</div>' +
+              '<div class="scenario-btn-sub">' + escapeHtml(s.subtitle) + '</div>' +
+            '</button>';
+        }
+
+        stream.innerHTML =
+          '<div class="msg-ai">' +
+            'Welcome to <strong>Business Roleplay Practice</strong>! Which workplace interaction would you like to simulate today? Choose one of the scenarios below or type your own situation:' +
+          '</div>' +
+          '<div class="scenario-grid">' + cardsHtml + '</div>';
+      }
+
+      function startPracticeScenario(scenarioObj) {
+        state.practice.stage = 'active';
+        state.practice.scenario = scenarioObj;
+        state.practice.turnIndex = 0;
+        state.practice.userMessages = [];
+
+        document.getElementById('practice-badge').textContent = 'Live Simulation';
+        document.getElementById('practice-active-actions').classList.remove('hidden');
+        document.getElementById('practice-input').placeholder = 'Reply in character in English...';
+
+        var stream = document.getElementById('practice-chat-stream');
+        stream.innerHTML =
+          '<div class="navy-banner" style="padding:13px 14px;">' +
+            '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#36B7A0;margin-bottom:6px;">Roleplay Setup</div>' +
+            '<div style="font-size:12px;line-height:1.45;margin-bottom:4px;"><strong>My Role (AI):</strong> ' + escapeHtml(scenarioObj.aiRole) + '</div>' +
+            '<div style="font-size:12px;line-height:1.45;"><strong>Your Role:</strong> ' + escapeHtml(scenarioObj.userRole) + '</div>' +
+          '</div>' +
+          '<div class="msg-ai">' + escapeHtml(scenarioObj.opening) + '</div>';
+
+        stream.scrollTop = stream.scrollHeight;
+      }
+
+      function handlePracticeUserInput(text) {
+        var trimmed = text.trim();
+        if (!trimmed) return;
+
+        var stream = document.getElementById('practice-chat-stream');
+
+        // If user types a custom topic before selecting a preset card
+        if (state.practice.stage === 'select') {
+          var customScenario = {
+            id: 'custom',
+            title: 'Custom Business Simulation',
+            subtitle: trimmed,
+            aiRole: 'Senior External Partner / Decision-Maker',
+            userRole: 'Business & Marketing Lead',
+            opening: 'Thanks for setting up this discussion regarding "' + trimmed + '". Walk me through your core proposal and expected business impact.',
+            replies: [
+              'That makes sense strategically. What timeline and key milestones should we expect in the first 30 days?',
+              'Understood. If we move forward with that approach, what resources or sign-offs do you need from my side this week?'
+            ],
+            hint: 'To align on our primary objective, we propose starting with a focused 30-day pilot backed by clear weekly KPIs.',
+            upgradeBefore: '"We want to start this project soon and think it will work well."',
+            upgradeAfter: '"We recommend launching a structured 30-day pilot with clear weekly conversion benchmarks so we can validate ROI early."'
+          };
+          startPracticeScenario(customScenario);
+          return;
+        }
+
+        if (state.practice.stage !== 'active') return;
+
+        state.practice.userMessages.push(trimmed);
+
+        var userDiv = document.createElement('div');
+        userDiv.className = 'msg-user';
+        userDiv.textContent = trimmed;
+        stream.appendChild(userDiv);
+        stream.scrollTop = stream.scrollHeight;
+
+        // Strictly in-character AI reply (ZERO meta-commentary asking to continue or get feedback)
+        var scen = state.practice.scenario;
+        var replyText = scen.replies[state.practice.turnIndex % scen.replies.length];
+        state.practice.turnIndex++;
+
+        setTimeout(function () {
+          if (state.practice.stage !== 'active') return;
+          var aiDiv = document.createElement('div');
+          aiDiv.className = 'msg-ai';
+          aiDiv.textContent = replyText;
+          stream.appendChild(aiDiv);
+          stream.scrollTop = stream.scrollHeight;
+        }, 380);
+      }
+
+      function endPracticeAndShowFeedback() {
+        if (state.practice.stage !== 'active' || !state.practice.scenario) return;
+        state.practice.stage = 'ended';
+
+        document.getElementById('practice-badge').textContent = 'Feedback Ready';
+        document.getElementById('practice-active-actions').classList.add('hidden');
+        document.getElementById('practice-input').placeholder = 'Simulation ended. Tap New Topic to practice again.';
+
+        var scen = state.practice.scenario;
+        var turnsCount = state.practice.userMessages.length;
+        state.practice.completedSessions.push({
+          title: scen.title,
+          turns: turnsCount,
+          upgradeAfter: scen.upgradeAfter
+        });
+        var stream = document.getElementById('practice-chat-stream');
+
+        var scorecardHtml =
+          '<div class="card" style="border-color:#36B7A0;display:flex;flex-direction:column;gap:11px;margin-top:4px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #F1F5F9;padding-bottom:8px;">' +
+              '<div>' +
+                '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#36B7A0;">AI Coaching Feedback</div>' +
+                '<div style="font-size:14.5px;font-weight:700;color:#172D4D;">' + escapeHtml(scen.title) + '</div>' +
+              '</div>' +
+              '<span class="pill-mint">' + (turnsCount > 0 ? turnsCount + ' Turns' : 'Completed') + '</span>' +
+            '</div>' +
+
+            '<div>' +
+              '<div style="font-size:12px;font-weight:700;color:#36B7A0;">✓ What Went Well</div>' +
+              '<p style="font-size:12px;color:#334155;line-height:1.45;margin-top:3px;">' +
+                'You maintained a calm, consultative business register throughout the exchange and addressed stakeholder priorities directly without becoming defensive.' +
+              '</p>' +
+            '</div>' +
+
+            '<div>' +
+              '<div style="font-size:12px;font-weight:700;color:#D97706;">△ What Could Be Improved</div>' +
+              '<p style="font-size:12px;color:#334155;line-height:1.45;margin-top:3px;">' +
+                'Anchor your arguments even faster with concrete financial or time-saving metrics (e.g., percentage lift, hours saved, or payback period) in your opening clause.' +
+              '</p>' +
+            '</div>' +
+
+            '<div style="background:#F3F5F8;border-radius:12px;padding:11px;">' +
+              '<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#172D4D;margin-bottom:5px;">Stronger Executive Phrasing</div>' +
+              '<div style="font-size:11.5px;color:#64748B;margin-bottom:5px;"><strong>Before:</strong> ' + escapeHtml(scen.upgradeBefore) + '</div>' +
+              '<div style="font-size:12px;color:#172D4D;font-weight:600;"><strong style="color:#36B7A0;">Upgrade:</strong> ' + escapeHtml(scen.upgradeAfter) + '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div style="font-size:12px;font-weight:700;color:#172D4D;">💡 Practical Tip for Next Time</div>' +
+              '<p style="font-size:12px;color:#334155;line-height:1.45;margin-top:3px;">' +
+                'Use the <strong>Acknowledge → Quantify → Propose</strong> pattern: validate the other party’s concern in one short clause, share one metric, and propose a concrete next step.' +
+              '</p>' +
+            '</div>' +
+
+            '<button type="button" class="btn-primary" data-action="reset-practice">Start New Practice</button>' +
+          '</div>';
+
+        var wrapper = document.createElement('div');
+        wrapper.innerHTML = scorecardHtml;
+        stream.appendChild(wrapper);
+        stream.scrollTop = stream.scrollHeight;
+
+        // Also log summary card into Feedback tab
+        var fbList = document.getElementById('feedback-history-list');
+        if (fbList) {
+          var savedCard = document.createElement('div');
+          savedCard.className = 'card';
+          savedCard.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+              '<span class="pill-mint">Roleplay Scorecard</span>' +
+              '<span style="font-size:11px;color:#5C6B80;">Just now</span>' +
+            '</div>' +
+            '<div class="unit-title">' + escapeHtml(scen.title) + '</div>' +
+            '<p style="font-size:12px;color:#475569;line-height:1.42;margin-top:4px;">' +
+              '<strong>Key Upgrade:</strong> ' + escapeHtml(scen.upgradeAfter) +
+            '</p>';
+          fbList.insertBefore(savedCard, fbList.firstChild);
+        }
+      }
+
+      /* ================= PROGRESS EVALUATION REPORT & FOLLOW-UP CHAT ================= */
+      function computeProgressSnapshot() {
+        var completedUnitTitles = [];
+        var remainingUnitTitles = [];
+        for (var i = 0; i < modulesData.length; i++) {
+          if (modulesData[i].completed) {
+            completedUnitTitles.push(modulesData[i].unitLabel + ': ' + modulesData[i].title);
+          } else {
+            remainingUnitTitles.push(modulesData[i].unitLabel + ': ' + modulesData[i].title);
+          }
+        }
+
+        var masteredCount = 0;
+        for (var key in state.masteredTerms) {
+          if (Object.prototype.hasOwnProperty.call(state.masteredTerms, key) && state.masteredTerms[key]) {
+            masteredCount++;
+          }
+        }
+
+        var ratedCount = 0;
+        var goodRatings = 0;
+        for (var rKey in state.review.cardRatings) {
+          if (Object.prototype.hasOwnProperty.call(state.review.cardRatings, rKey)) {
+            ratedCount++;
+            if (state.review.cardRatings[rKey] === 'Good') goodRatings++;
+          }
+        }
+
+        var quizCorrect = 0;
+        var quizAnswered = 0;
+        for (var q = 0; q < reviewQuizItems.length; q++) {
+          var qItem = reviewQuizItems[q];
+          if (qItem.type === 'mcq' && typeof state.review.quizAnswers[qItem.id] === 'number') {
+            quizAnswered++;
+            if (state.review.quizAnswers[qItem.id] === qItem.correctIndex) quizCorrect++;
+          } else if (qItem.type === 'fill' && state.review.quizFillChoices[qItem.id]) {
+            quizAnswered++;
+            if (state.review.quizFillChoices[qItem.id].toLowerCase() === qItem.answer.toLowerCase()) quizCorrect++;
+          }
+        }
+
+        var compareCompleted = 0;
+        var compareCorrect = 0;
+        for (var cId in state.review.comparePicks) {
+          if (Object.prototype.hasOwnProperty.call(state.review.comparePicks, cId)) {
+            compareCompleted++;
+            if (state.review.comparePicks[cId].isCorrect) compareCorrect++;
+          }
+        }
+
+        var practiceCount = state.practice.completedSessions.length;
+        var latestPracticeTitle = practiceCount > 0
+          ? state.practice.completedSessions[practiceCount - 1].title
+          : (state.practice.scenario ? state.practice.scenario.title + ' (in progress)' : 'None completed yet');
+
+        return {
+          completedUnits: completedUnitTitles,
+          remainingUnits: remainingUnitTitles,
+          masteredCount: masteredCount,
+          ratedCount: ratedCount,
+          goodRatings: goodRatings,
+          quizCorrect: quizCorrect,
+          quizAnswered: quizAnswered,
+          compareCompleted: compareCompleted,
+          compareCorrect: compareCorrect,
+          practiceCount: practiceCount,
+          latestPracticeTitle: latestPracticeTitle
+        };
+      }
+
+      function generateProgressEvaluationReport() {
+        var snap = computeProgressSnapshot();
+        state.progressEval.generated = true;
+
+        if (state.progressEval.messages.length === 0) {
+          state.progressEval.messages.push({
+            sender: 'ai',
+            text: 'Your individualized evaluation report is ready above. Ask any follow-up question about your vocabulary retention, writing quality, or roleplay readiness—or tap one of the suggested questions below.'
+          });
+        }
+
+        renderProgressEvaluationPanel(snap);
+
+        var btn = document.getElementById('btn-ask-progress-feedback');
+        if (btn) btn.textContent = 'Refresh Evaluation Report';
+
+        var panel = document.getElementById('progress-feedback-panel');
+        if (panel) {
+          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function renderProgressEvaluationPanel(snap) {
+        if (!snap) snap = computeProgressSnapshot();
+        var panel = document.getElementById('progress-feedback-panel');
+        if (!panel) return;
+
+        panel.classList.remove('hidden');
+
+        var learnSummary = snap.completedUnits.length + ' of ' + modulesData.length + ' Marketing units completed (' +
+          (snap.completedUnits.length > 0 ? snap.completedUnits[0].split(':')[0] + '–' + snap.completedUnits[snap.completedUnits.length - 1].split(':')[0] : 'none yet') +
+          '), plus ' + snap.masteredCount + ' flashcard terms marked mastered.';
+
+        var reviewSummary = snap.quizAnswered > 0
+          ? 'Answered ' + snap.quizCorrect + '/' + snap.quizAnswered + ' recall questions accurately, rated ' + snap.ratedCount + ' flashcards (' + snap.goodRatings + ' Good), and evaluated ' + snap.compareCompleted + ' Good vs. Weak text pairs.'
+          : 'You have ' + snap.ratedCount + ' flashcards rated and ' + snap.compareCompleted + ' Good vs. Weak text comparisons logged. Completing a Recall Quiz set will sharpen diagnostic precision.';
+
+        var practiceSummary = snap.practiceCount > 0
+          ? 'Completed ' + snap.practiceCount + ' live roleplay simulation' + (snap.practiceCount > 1 ? 's' : '') + ' (most recent: ' + snap.latestPracticeTitle + '). Strong consultative tone; next focus is quantifying ROI earlier.'
+          : 'No finished roleplay sessions logged yet (' + snap.latestPracticeTitle + '). Running 1 client call or executive Q&A simulation will unlock live speaking/writing fluency metrics.';
+
+        var nextRecommended = snap.remainingUnits.length > 0
+          ? snap.remainingUnits[0]
+          : 'All 6 Marketing units completed—focus on C1 executive negotiations in Practice.';
+
+        var sampleQuestions = [
+          'Which specific skills should I prioritize this week to reach C1 level?',
+          'How can I improve my persuasive copywriting based on my Learn and Review results?',
+          'Which Practice roleplay scenario fits my current weak spots best?',
+          'Give me a 7-day study plan combining Review flashcards and Practice.'
+        ];
+
+        var chipsHtml = '';
+        for (var s = 0; s < sampleQuestions.length; s++) {
+          chipsHtml +=
+            '<button type="button" class="word-chip" style="text-align:left;line-height:1.35;" data-action="ask-progress-sample" data-question="' + escapeHtml(sampleQuestions[s]) + '">' +
+              escapeHtml(sampleQuestions[s]) +
+            '</button>';
+        }
+
+        var msgsHtml = '';
+        for (var m = 0; m < state.progressEval.messages.length; m++) {
+          var msg = state.progressEval.messages[m];
+          msgsHtml +=
+            '<div class="' + (msg.sender === 'user' ? 'msg-user' : 'msg-ai') + '" style="max-width:90%;">' +
+              escapeHtml(msg.text) +
+            '</div>';
+        }
+
+        panel.innerHTML =
+          '<div class="card" style="border-color:#36B7A0;display:flex;flex-direction:column;gap:11px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #F1F5F9;padding-bottom:8px;">' +
+              '<div>' +
+                '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#36B7A0;">Individualized Diagnostic</div>' +
+                '<div style="font-size:14.5px;font-weight:700;color:#172D4D;">Cross-Module Progress Feedback</div>' +
+              '</div>' +
+              '<span class="pill-navy">' + state.completedModules + '/' + state.totalModules + ' Overall</span>' +
+            '</div>' +
+
+            '<div style="background:#F3F5F8;border-radius:12px;padding:10px 12px;">' +
+              '<div style="font-size:11.5px;font-weight:700;color:#172D4D;">1. Learn Curriculum Achievement</div>' +
+              '<p style="font-size:12px;color:#334155;line-height:1.42;margin-top:3px;">' + escapeHtml(learnSummary) + '</p>' +
+            '</div>' +
+
+            '<div style="background:#F3F5F8;border-radius:12px;padding:10px 12px;">' +
+              '<div style="font-size:11.5px;font-weight:700;color:#172D4D;">2. Review &amp; Retention Accuracy</div>' +
+              '<p style="font-size:12px;color:#334155;line-height:1.42;margin-top:3px;">' + escapeHtml(reviewSummary) + '</p>' +
+            '</div>' +
+
+            '<div style="background:#F3F5F8;border-radius:12px;padding:10px 12px;">' +
+              '<div style="font-size:11.5px;font-weight:700;color:#172D4D;">3. Practice Simulation Readiness</div>' +
+              '<p style="font-size:12px;color:#334155;line-height:1.42;margin-top:3px;">' + escapeHtml(practiceSummary) + '</p>' +
+            '</div>' +
+
+            '<div style="background:rgba(54,183,160,0.12);border:1px solid rgba(54,183,160,0.35);border-radius:12px;padding:10px 12px;">' +
+              '<div style="font-size:11.5px;font-weight:700;color:#172D4D;">🎯 Recommended Next Milestone</div>' +
+              '<p style="font-size:12px;color:#172D4D;line-height:1.42;margin-top:3px;">' + escapeHtml(nextRecommended) + '</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<!-- Follow-Up Progress Evaluation Chat -->' +
+          '<div class="card" style="display:flex;flex-direction:column;gap:10px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+              '<span style="font-size:13.5px;font-weight:700;color:#172D4D;">Ask Follow-Up Questions</span>' +
+              '<span class="pill-mint">Coach Online</span>' +
+            '</div>' +
+
+            '<div>' +
+              '<div style="font-size:11px;font-weight:700;color:#5C6B80;margin-bottom:6px;">Suggested detailed questions (tap to ask):</div>' +
+              '<div style="display:flex;flex-direction:column;gap:6px;">' + chipsHtml + '</div>' +
+            '</div>' +
+
+            '<div id="progress-chat-stream" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;padding:4px 2px;">' +
+              msgsHtml +
+            '</div>' +
+
+            '<form id="progress-followup-form" class="composer-form">' +
+              '<input id="progress-followup-input" type="text" class="composer-input" placeholder="Ask a detailed question about your progress..." />' +
+              '<button type="submit" class="composer-send">Ask</button>' +
+            '</form>' +
+          '</div>';
+
+        var form = document.getElementById('progress-followup-form');
+        if (form) {
+          form.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var inp = document.getElementById('progress-followup-input');
+            if (!inp) return;
+            var qText = inp.value.trim();
+            if (!qText) return;
+            inp.value = '';
+            submitProgressFollowupQuestion(qText);
+          });
+        }
+
+        var chatBox = document.getElementById('progress-chat-stream');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      function buildTailoredProgressReply(question, snap) {
+        var q = question.toLowerCase();
+        var nextUnit = snap.remainingUnits.length > 0 ? snap.remainingUnits[0] : 'Unit 6: Performance Reporting';
+
+        if (q.indexOf('c1') !== -1 || q.indexOf('priorit') !== -1 || q.indexOf('week') !== -1) {
+          return 'To bridge B2+ to C1 this week: (1) Complete ' + nextUnit + ' in Learn to sharpen persuasive structures, (2) score at least 80% on the Good vs. Weak comparison set in Review, and (3) run one Executive Presentation Q&A roleplay in Practice focusing on leading with quantified ROI.';
+        }
+        if (q.indexOf('copywriting') !== -1 || q.indexOf('writing') !== -1 || q.indexOf('learn') !== -1) {
+          return 'Across your ' + snap.completedUnits.length + ' completed Learn units, your structural clarity is strong. To elevate your copywriting further, replace feature lists with outcome-first headlines and pair every claim with a concrete benchmark (e.g., percentage lift or hours saved).';
+        }
+        if (q.indexOf('practice') !== -1 || q.indexOf('roleplay') !== -1 || q.indexOf('scenario') !== -1 || q.indexOf('weak') !== -1) {
+          return 'Based on your current Executive Reporting score (55%) and ' + snap.practiceCount + ' finished roleplays, I recommend "2. Executive Presentation & Q&A" or "1. Client Call & Objection Handling" in Practice. Both train you to defend marketing metrics under CFO-level scrutiny.';
+        }
+        if (q.indexOf('plan') !== -1 || q.indexOf('7-day') !== -1 || q.indexOf('schedule') !== -1) {
+          return '7-Day Plan: Days 1–2: Finish ' + nextUnit + ' in Learn. Days 3–4: Complete 10 Review flashcards + 1 Good vs. Weak comparison set. Days 5–6: Run a 6-turn simulation in Practice and request feedback. Day 7: Re-check your Progress Evaluation Report.';
+        }
+        return 'Based on your ' + snap.completedUnits.length + '/6 Marketing modules, ' + snap.quizCorrect + '/' + (snap.quizAnswered || 6) + ' Review quiz score, and ' + snap.practiceCount + ' completed roleplay sessions, your strongest asset is structured B2B positioning, while your highest-leverage next step is completing ' + nextUnit + ' and testing executive objection handling in Practice.';
+      }
+
+      function submitProgressFollowupQuestion(questionText) {
+        var snap = computeProgressSnapshot();
+        state.progressEval.messages.push({ sender: 'user', text: questionText });
+        var reply = buildTailoredProgressReply(questionText, snap);
+        state.progressEval.messages.push({ sender: 'ai', text: reply });
+        renderProgressEvaluationPanel(snap);
+      }
+
+      /* ================= GLOBAL EVENT DELEGATION ================= */
+      document.addEventListener('click', function (e) {
+        var actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+
+        var action = actionEl.getAttribute('data-action');
+
+        if (action === 'nav') {
+          var tab = actionEl.getAttribute('data-tab');
+          if (tab) switchTab(tab);
+        } else if (action === 'start-continue-unit') {
+          switchTab('Learn');
+          openModule(4);
+        } else if (action === 'open-module') {
+          var modId = parseInt(actionEl.getAttribute('data-module-id'), 10);
+          openModule(modId);
+        } else if (action === 'close-module') {
+          closeModule();
+        } else if (action === 'lesson-step') {
+          var step = actionEl.getAttribute('data-step');
+          if (step) setLessonStep(step);
+        } else if (action === 'set-rules-subtab') {
+          state.learnSubView.rulesTab = actionEl.getAttribute('data-subtab') || 'formula';
+          state.learnSubView.ruleItemIndex = 0;
+          renderLessonStepBody();
+        } else if (action === 'prev-rule-item') {
+          var modRuleP = getCurrentModule();
+          if (modRuleP) {
+            var arrP = state.learnSubView.rulesTab === 'dos' ? modRuleP.rules.dos : modRuleP.rules.donts;
+            state.learnSubView.ruleItemIndex = ((state.learnSubView.ruleItemIndex || 0) - 1 + arrP.length) % arrP.length;
+            renderLessonStepBody();
+          }
+        } else if (action === 'next-rule-item') {
+          var modRuleN = getCurrentModule();
+          if (modRuleN) {
+            var arrN = state.learnSubView.rulesTab === 'dos' ? modRuleN.rules.dos : modRuleN.rules.donts;
+            state.learnSubView.ruleItemIndex = ((state.learnSubView.ruleItemIndex || 0) + 1) % arrN.length;
+            renderLessonStepBody();
+          }
+        } else if (action === 'set-example-subtab') {
+          state.learnSubView.exampleTab = actionEl.getAttribute('data-subtab') || 'weak';
+          state.learnSubView.exampleNoteIndex = 0;
+          renderLessonStepBody();
+        } else if (action === 'prev-example-note') {
+          var modExP = getCurrentModule();
+          if (modExP) {
+            var notesP = state.learnSubView.exampleTab === 'weak' ? modExP.examples.weakCritique : modExP.examples.strongHighlights;
+            state.learnSubView.exampleNoteIndex = ((state.learnSubView.exampleNoteIndex || 0) - 1 + notesP.length) % notesP.length;
+            renderLessonStepBody();
+          }
+        } else if (action === 'next-example-note') {
+          var modExN = getCurrentModule();
+          if (modExN) {
+            var notesN = state.learnSubView.exampleTab === 'weak' ? modExN.examples.weakCritique : modExN.examples.strongHighlights;
+            state.learnSubView.exampleNoteIndex = ((state.learnSubView.exampleNoteIndex || 0) + 1) % notesN.length;
+            renderLessonStepBody();
+          }
+        } else if (action === 'toggle-write-checklist') {
+          state.learnSubView.showChecklist = !state.learnSubView.showChecklist;
+          renderLessonStepBody();
+        } else if (action === 'toggle-model-answer') {
+          var mBox = document.getElementById('lesson-model-box');
+          if (mBox) mBox.classList.toggle('hidden');
+        } else if (action === 'set-vocab-stage') {
+          state.vocabStage = actionEl.getAttribute('data-stage') || 'flashcards';
+          state.vocabCardFlipped = false;
+          state.vocabShowExample = false;
+          state.vocabCompIndex = 0;
+          renderLessonStepBody();
+        } else if (action === 'set-vocab-comp-index') {
+          state.vocabCompIndex = parseInt(actionEl.getAttribute('data-index'), 10) || 0;
+          renderLessonStepBody();
+        } else if (action === 'toggle-vocab-example') {
+          e.stopPropagation();
+          state.vocabShowExample = !state.vocabShowExample;
+          renderLessonStepBody();
+        } else if (action === 'flip-vocab-card') {
+          state.vocabCardFlipped = !state.vocabCardFlipped;
+          state.vocabShowExample = false;
+          renderLessonStepBody();
+        } else if (action === 'prev-vocab-card') {
+          var modPrev = getCurrentModule();
+          if (modPrev) {
+            state.vocabCardIndex = (getModVocabCardIndex(modPrev) - 1 + modPrev.vocab.length) % modPrev.vocab.length;
+            state.vocabCardFlipped = false;
+            state.vocabShowExample = false;
+            renderLessonStepBody();
+          }
+        } else if (action === 'next-vocab-card') {
+          var modNext = getCurrentModule();
+          if (modNext) {
+            state.vocabCardIndex = (getModVocabCardIndex(modNext) + 1) % modNext.vocab.length;
+            state.vocabCardFlipped = false;
+            state.vocabShowExample = false;
+            renderLessonStepBody();
+          }
+        } else if (action === 'toggle-master-vocab') {
+          var modM = getCurrentModule();
+          if (modM) {
+            var vIdx = getModVocabCardIndex(modM);
+            var mKey = modM.id + '-' + vIdx;
+            state.masteredTerms[mKey] = !state.masteredTerms[mKey];
+            renderLessonStepBody();
+          }
+        } else if (action === 'pick-vocab-fill') {
+          var modF = getCurrentModule();
+          if (modF) {
+            state.vocabFillSelections[modF.id + '-fill'] = actionEl.getAttribute('data-value') || '';
+            renderLessonStepBody();
+          }
+        } else if (action === 'pick-vocab-mcq') {
+          var modQ = getCurrentModule();
+          if (modQ) {
+            state.vocabMcqSelections[modQ.id + '-mcq'] = parseInt(actionEl.getAttribute('data-opt-index'), 10);
+            renderLessonStepBody();
+          }
+        } else if (action === 'set-review-scope') {
+          state.review.scope = actionEl.getAttribute('data-scope') || 'completed';
+          state.review.cardIndex = 0;
+          state.review.cardFlipped = false;
+          state.review.quizIndex = 0;
+          state.review.compareIndex = 0;
+          renderReviewWorkspace();
+        } else if (action === 'set-review-mode') {
+          state.review.mode = actionEl.getAttribute('data-mode') || 'flashcards';
+          state.review.cardFlipped = false;
+          renderReviewWorkspace();
+        } else if (action === 'flip-review-card') {
+          state.review.cardFlipped = !state.review.cardFlipped;
+          renderReviewWorkspace();
+        } else if (action === 'rate-review-card') {
+          var rDeck = getReviewFlashcardDeck();
+          var curCard = rDeck[state.review.cardIndex % rDeck.length];
+          var ratingVal = actionEl.getAttribute('data-rating') || 'Good';
+          if (curCard) {
+            state.review.cardRatings[curCard.key] = ratingVal;
+          }
+          state.review.cardIndex = (state.review.cardIndex + 1) % rDeck.length;
+          state.review.cardFlipped = false;
+          renderReviewWorkspace();
+        } else if (action === 'answer-review-mcq') {
+          var qId = actionEl.getAttribute('data-qid');
+          var optIdx = parseInt(actionEl.getAttribute('data-opt-index'), 10);
+          if (qId) {
+            state.review.quizAnswers[qId] = optIdx;
+            renderReviewWorkspace();
+          }
+        } else if (action === 'answer-review-fill') {
+          var fqId = actionEl.getAttribute('data-qid');
+          var fVal = actionEl.getAttribute('data-value') || '';
+          if (fqId) {
+            state.review.quizFillChoices[fqId] = fVal;
+            renderReviewWorkspace();
+          }
+        } else if (action === 'prev-review-quiz') {
+          var qListP = getFilteredQuizItems();
+          state.review.quizIndex = (state.review.quizIndex - 1 + qListP.length) % qListP.length;
+          renderReviewWorkspace();
+        } else if (action === 'next-review-quiz') {
+          var qListN = getFilteredQuizItems();
+          state.review.quizIndex = (state.review.quizIndex + 1) % qListN.length;
+          renderReviewWorkspace();
+        } else if (action === 'grade-compare') {
+          var cmpId = actionEl.getAttribute('data-cmp-id');
+          var choice = actionEl.getAttribute('data-choice') || '';
+          var cmpObj = null;
+          for (var cIdx = 0; cIdx < goodVsWeakComparisons.length; cIdx++) {
+            if (goodVsWeakComparisons[cIdx].id === cmpId) {
+              cmpObj = goodVsWeakComparisons[cIdx];
+              break;
+            }
+          }
+          if (cmpObj) {
+            var existing = state.review.comparePicks[cmpId] || { goodId: null, badId: null, isCorrect: false };
+            if (choice === 'A-good') {
+              existing.goodId = 'A';
+              if (existing.badId === 'A') existing.badId = null;
+            } else if (choice === 'A-bad') {
+              existing.badId = 'A';
+              if (existing.goodId === 'A') existing.goodId = null;
+            } else if (choice === 'B-good') {
+              existing.goodId = 'B';
+              if (existing.badId === 'B') existing.badId = null;
+            } else if (choice === 'B-bad') {
+              existing.badId = 'B';
+              if (existing.goodId === 'B') existing.goodId = null;
+            }
+            existing.isCorrect = (existing.goodId === cmpObj.wellId && existing.badId === cmpObj.weakId);
+            state.review.comparePicks[cmpId] = existing;
+            renderReviewWorkspace();
+          }
+        } else if (action === 'prev-compare') {
+          var cListP = getFilteredComparisons();
+          state.review.compareIndex = (state.review.compareIndex - 1 + cListP.length) % cListP.length;
+          renderReviewWorkspace();
+        } else if (action === 'next-compare') {
+          var cListN = getFilteredComparisons();
+          state.review.compareIndex = (state.review.compareIndex + 1) % cListN.length;
+          renderReviewWorkspace();
+        } else if (action === 'load-sample-draft') {
+          var mod = getCurrentModule();
+          var ta = document.getElementById('lesson-draft-textarea');
+          if (mod && ta) {
+            ta.value = mod.practice.sampleDraft;
+          }
+        } else if (action === 'evaluate-draft') {
+          evaluateLessonDraft();
+        } else if (action === 'complete-module') {
+          completeCurrentModule();
+        } else if (action === 'select-scenario') {
+          var sId = actionEl.getAttribute('data-scenario-id');
+          for (var i = 0; i < practiceScenarios.length; i++) {
+            if (practiceScenarios[i].id === sId) {
+              startPracticeScenario(practiceScenarios[i]);
+              break;
+            }
+          }
+        } else if (action === 'practice-hint') {
+          var pInput = document.getElementById('practice-input');
+          if (state.practice.scenario && pInput) {
+            pInput.value = state.practice.scenario.hint;
+            pInput.focus();
+          }
+        } else if (action === 'practice-end') {
+          endPracticeAndShowFeedback();
+        } else if (action === 'reset-practice') {
+          renderPracticeSelection();
+        } else if (action === 'open-chat') {
+          document.getElementById('chat-drawer').classList.remove('hidden');
+        } else if (action === 'close-chat') {
+          document.getElementById('chat-drawer').classList.add('hidden');
+        } else if (action === 'generate-progress-feedback') {
+          generateProgressEvaluationReport();
+        } else if (action === 'ask-progress-sample') {
+          var sampleQ = actionEl.getAttribute('data-question') || '';
+          if (sampleQ) submitProgressFollowupQuestion(sampleQ);
+        } else if (action === 'toggle-flashcard') {
+          var back = document.getElementById('flashcard-back');
+          if (back) back.classList.toggle('hidden');
+        } else if (action === 'next-flashcard') {
+          state.flashcardIndex = (state.flashcardIndex + 1) % flashcards.length;
+          var fc = flashcards[state.flashcardIndex];
+          document.getElementById('flashcard-counter').textContent = 'Card ' + (state.flashcardIndex + 1) + ' of ' + flashcards.length;
+          document.getElementById('flashcard-term').textContent = fc.term;
+          var fcBack = document.getElementById('flashcard-back');
+          fcBack.textContent = fc.def;
+          fcBack.classList.add('hidden');
+        }
+      });
+
+      // Practice form submission
+      document.getElementById('practice-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('practice-input');
+        var val = input.value;
+        input.value = '';
+        handlePracticeUserInput(val);
+      });
+
+      // Floating AI Tutor Drawer form submission
+      document.getElementById('tutor-chat-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('tutor-chat-input');
+        var text = input.value.trim();
+        if (!text) return;
+
+        var stream = document.getElementById('tutor-chat-stream');
+        var uMsg = document.createElement('div');
+        uMsg.className = 'msg-user';
+        uMsg.textContent = text;
+        stream.appendChild(uMsg);
+        input.value = '';
+        stream.scrollTop = stream.scrollHeight;
+
+        setTimeout(function () {
+          var aMsg = document.createElement('div');
+          aMsg.className = 'msg-ai';
+          aMsg.innerHTML = 'Here is a polished executive phrasing option: <strong style="color:#36B7A0;">"To maximize Q4 conversion efficiency, we recommend reallocating budget toward our highest-performing channels."</strong>';
+          stream.appendChild(aMsg);
+          stream.scrollTop = stream.scrollHeight;
+        }, 350);
+      });
+
+      // Initial curriculum pre-render
+      renderLearnCurriculum();
+      renderReviewWorkspace();
+    })();
+  </script>
+</body>
+</html>
